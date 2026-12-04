@@ -74,16 +74,34 @@ function sanitizeHeaderCustomization(
     featuredTitle: header.featuredTitle?.slice(0, 120),
     featuredSubtitle: header.featuredSubtitle?.slice(0, 200),
     featuredImage: sanitizeImageUrl(header.featuredImage),
-    headerBgColor: header.headerBgColor ? (sanitizeHexColor(header.headerBgColor) ?? undefined) : undefined,
-    headerTextColor: header.headerTextColor ? (sanitizeHexColor(header.headerTextColor) ?? undefined) : undefined,
+    headerBgColor:
+      header.headerBgColor === ""
+        ? ""
+        : header.headerBgColor
+          ? (sanitizeHexColor(header.headerBgColor) ?? undefined)
+          : undefined,
+    headerTextColor:
+      header.headerTextColor === ""
+        ? ""
+        : header.headerTextColor
+          ? (sanitizeHexColor(header.headerTextColor) ?? undefined)
+          : undefined,
     logoImage: sanitizeImageUrl(header.logoImage),
     logoSide: header.logoSide === "left" || header.logoSide === "right" ? header.logoSide : undefined,
     headerImage: sanitizeImageUrl(header.headerImage),
-    calorieTextColor: header.calorieTextColor ? (sanitizeHexColor(header.calorieTextColor) ?? undefined) : undefined,
+    calorieTextColor:
+      header.calorieTextColor === ""
+        ? ""
+        : header.calorieTextColor
+          ? (sanitizeHexColor(header.calorieTextColor) ?? undefined)
+          : undefined,
     headerAllergens: sanitizeHeaderAllergenIds(header.headerAllergens),
-    headerAllergenColor: header.headerAllergenColor
-      ? (sanitizeHexColor(header.headerAllergenColor) ?? undefined)
-      : undefined,
+    headerAllergenColor:
+      header.headerAllergenColor === ""
+        ? ""
+        : header.headerAllergenColor
+          ? (sanitizeHexColor(header.headerAllergenColor) ?? undefined)
+          : undefined,
     showLanguageToggle: header.showLanguageToggle ?? true,
     autoHideHeaderOnScroll: header.autoHideHeaderOnScroll,
     hideHeader: header.hideHeader,
@@ -112,13 +130,31 @@ function sanitizeSettings(input: MenuSettings): MenuSettings {
     ),
     cropsColors: sanitizePalette(migrated.cropsColors ?? defaultCropsPalette, defaultCropsPalette),
     cropsHeader: sanitizeHeaderCustomization(input.cropsHeader),
-    headerBgColor: input.headerBgColor ? (sanitizeHexColor(input.headerBgColor) ?? undefined) : undefined,
-    headerTextColor: input.headerTextColor ? (sanitizeHexColor(input.headerTextColor) ?? undefined) : undefined,
-    calorieTextColor: input.calorieTextColor ? (sanitizeHexColor(input.calorieTextColor) ?? undefined) : undefined,
+    headerBgColor:
+      input.headerBgColor === ""
+        ? ""
+        : input.headerBgColor
+          ? (sanitizeHexColor(input.headerBgColor) ?? undefined)
+          : undefined,
+    headerTextColor:
+      input.headerTextColor === ""
+        ? ""
+        : input.headerTextColor
+          ? (sanitizeHexColor(input.headerTextColor) ?? undefined)
+          : undefined,
+    calorieTextColor:
+      input.calorieTextColor === ""
+        ? ""
+        : input.calorieTextColor
+          ? (sanitizeHexColor(input.calorieTextColor) ?? undefined)
+          : undefined,
     headerAllergens: sanitizeHeaderAllergenIds(input.headerAllergens),
-    headerAllergenColor: input.headerAllergenColor
-      ? (sanitizeHexColor(input.headerAllergenColor) ?? undefined)
-      : undefined,
+    headerAllergenColor:
+      input.headerAllergenColor === ""
+        ? ""
+        : input.headerAllergenColor
+          ? (sanitizeHexColor(input.headerAllergenColor) ?? undefined)
+          : undefined,
     featuredImage: sanitizeImageUrl(input.featuredImage),
     logoImage: sanitizeImageUrl(input.logoImage),
     logoSide: input.logoSide === "left" || input.logoSide === "right" ? input.logoSide : undefined,

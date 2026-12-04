@@ -514,11 +514,20 @@ function readLatestLocalVenue(userId: string): VenueData {
   return loadVenueData(userId);
 }
 
-function pickText(current?: string, incoming?: string): string | undefined {
-  return current?.trim() ? current : incoming;
+/**
+ * دمج حقول الثيم من السحابة:
+ * - "" = حذف صريح محليًا → لا يُستكمل من السحابة
+ * - undefined = مفقود → يُؤخذ من السحابة إن وُجد
+ * - أي قيمة أخرى غير فارغة → تبقى المحلية
+ */
+function pickThemeField(current?: string, incoming?: string): string | undefined {
+  if (current === "") return "";
+  if (current === undefined) return incoming;
+  if (current.trim()) return current;
+  return incoming;
 }
 
-/** يكمل الشعار ولون الهيدر من السحابة إذا النسخة المحلية فقدتهما */
+/** يكمل الشعار ولون الهيدر من السحابة فقط إن كانت المحلية undefined (وليس "") */
 export function mergeMissingHeaderTheme(local: VenueData, remote: VenueData): VenueData {
   const current = local.menuSettings;
   const incoming = remote.menuSettings;
@@ -526,25 +535,37 @@ export function mergeMissingHeaderTheme(local: VenueData, remote: VenueData): Ve
   const cropsHeader = {
     ...incoming.cropsHeader,
     ...current.cropsHeader,
-    logoImage: pickText(current.cropsHeader?.logoImage, incoming.cropsHeader?.logoImage),
-    headerImage: pickText(current.cropsHeader?.headerImage, incoming.cropsHeader?.headerImage),
-    featuredImage: pickText(current.cropsHeader?.featuredImage, incoming.cropsHeader?.featuredImage),
-    headerBgColor: pickText(current.cropsHeader?.headerBgColor, incoming.cropsHeader?.headerBgColor),
-    headerTextColor: pickText(current.cropsHeader?.headerTextColor, incoming.cropsHeader?.headerTextColor),
+    logoImage: pickThemeField(current.cropsHeader?.logoImage, incoming.cropsHeader?.logoImage),
+    headerImage: pickThemeField(current.cropsHeader?.headerImage, incoming.cropsHeader?.headerImage),
+    featuredImage: pickThemeField(
+      current.cropsHeader?.featuredImage,
+      incoming.cropsHeader?.featuredImage,
+    ),
+    headerBgColor: pickThemeField(
+      current.cropsHeader?.headerBgColor,
+      incoming.cropsHeader?.headerBgColor,
+    ),
+    headerTextColor: pickThemeField(
+      current.cropsHeader?.headerTextColor,
+      incoming.cropsHeader?.headerTextColor,
+    ),
     logoSide: current.cropsHeader?.logoSide ?? incoming.cropsHeader?.logoSide,
   };
   return {
     ...local,
     menuSettings: {
       ...current,
-      logoImage: pickText(current.logoImage, incoming.logoImage),
-      headerImage: pickText(current.headerImage, incoming.headerImage),
-      featuredImage: pickText(current.featuredImage, incoming.featuredImage),
-      headerBgColor: pickText(current.headerBgColor, incoming.headerBgColor),
-      headerTextColor: pickText(current.headerTextColor, incoming.headerTextColor),
+      logoImage: pickThemeField(current.logoImage, incoming.logoImage),
+      headerImage: pickThemeField(current.headerImage, incoming.headerImage),
+      featuredImage: pickThemeField(current.featuredImage, incoming.featuredImage),
+      headerBgColor: pickThemeField(current.headerBgColor, incoming.headerBgColor),
+      headerTextColor: pickThemeField(current.headerTextColor, incoming.headerTextColor),
       logoSide: current.logoSide ?? incoming.logoSide,
-      calorieTextColor: pickText(current.calorieTextColor, incoming.calorieTextColor),
-      headerAllergenColor: pickText(current.headerAllergenColor, incoming.headerAllergenColor),
+      calorieTextColor: pickThemeField(current.calorieTextColor, incoming.calorieTextColor),
+      headerAllergenColor: pickThemeField(
+        current.headerAllergenColor,
+        incoming.headerAllergenColor,
+      ),
       productsColors: current.productsColors ?? incoming.productsColors,
       cropsColors: current.cropsColors ?? incoming.cropsColors,
       cropsHeader,
@@ -625,8 +646,10 @@ export async function pullVenueFromCloudDetailed(
     const known = getRememberedRemoteUpdatedAt(cacheKey);
     const localAfterMeta = readLatestLocalVenue(userId);
 
-    const localMissingHeader = !localAfterMeta.menuSettings?.logoImage?.trim()
-      && !localAfterMeta.menuSettings?.headerImage?.trim();
+    // مفقود فقط إذا الحقل undefined — "" حذف صريح وليس نقصًا
+    const localMissingHeader =
+      localAfterMeta.menuSettings?.logoImage === undefined &&
+      localAfterMeta.menuSettings?.headerImage === undefined;
     if (
       !force &&
       remoteUpdatedAt &&
