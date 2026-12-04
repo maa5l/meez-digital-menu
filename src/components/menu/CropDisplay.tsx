@@ -30,7 +30,7 @@ export const CropListItemLabel = ({
         <div
           dir={lang === "ar" ? "rtl" : "ltr"}
           className={cn(
-            "truncate font-display font-black leading-tight text-[20px]",
+            "truncate font-display font-black leading-tight text-[length:calc(20px*var(--menu-text-scale,1))]",
             active ? "text-white" : "text-[#1a1a1a]",
           )}
         >
@@ -39,7 +39,7 @@ export const CropListItemLabel = ({
         {subtitle && (
           <div
             className={cn(
-              "mt-0.5 truncate text-[18px] font-semibold",
+              "mt-0.5 truncate text-[length:calc(18px*var(--menu-text-scale,1))] font-semibold",
               active ? "text-white/75" : "text-[#1a1a1a]/50",
             )}
           >

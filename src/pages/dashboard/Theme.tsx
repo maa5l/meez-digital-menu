@@ -20,6 +20,7 @@ import {
   formatHeaderImageDisplayLabel,
   formatHeaderImageSpecLabel,
 } from "@/lib/header-image-spec";
+import { getThemePreviewDraft, setThemePreviewDraft } from "@/lib/theme-preview-draft";
 import { useThemeEditor } from "@/pages/dashboard/theme/useThemeEditor";
 import { THEME_SECTIONS, type ThemeSectionId } from "@/pages/dashboard/theme/theme-sections";
 import {
@@ -193,6 +194,33 @@ function ThemeSectionContent({
               onClick={() => onSelectSection("crops-template")}
             />
           </div>
+          <ThemeCard>
+            <ThemeFieldGroup
+              label="حجم النص"
+              hint="الصغير هو الحجم الحالي. الكبير أوضح بدرجة محسوبة ويبقى داخل البطاقة."
+            >
+              <div className="flex flex-wrap gap-2">
+                <ToggleChip
+                  label="صغير"
+                  checked={settings.menuTextSize !== "large"}
+                  onChange={() => {
+                    const next = { ...settings, menuTextSize: "small" as const };
+                    update(next);
+                    setThemePreviewDraft({ ...(getThemePreviewDraft() ?? {}), menuTextSize: "small" });
+                  }}
+                />
+                <ToggleChip
+                  label="كبير"
+                  checked={settings.menuTextSize === "large"}
+                  onChange={() => {
+                    const next = { ...settings, menuTextSize: "large" as const };
+                    update(next);
+                    setThemePreviewDraft({ ...(getThemePreviewDraft() ?? {}), menuTextSize: "large" });
+                  }}
+                />
+              </div>
+            </ThemeFieldGroup>
+          </ThemeCard>
           <ThemeCard className="border-dashed bg-secondary/30">
             <p className="text-sm leading-relaxed text-muted-foreground">
               اختر قسماً من القائمة الجانبية لتعديل إعداد واحد. التغييرات تظهر في المعاينة مباشرة قبل الحفظ.
@@ -502,7 +530,7 @@ function HeaderSection({
           onUpload={onHeaderImageUpload}
           onClear={
             header.headerImage
-              ? () => onPatch({ headerImage: undefined, headerImageAspectRatio: undefined })
+              ? () => onPatch({ headerImage: "", headerImageAspectRatio: undefined })
               : undefined
           }
         />
@@ -515,7 +543,7 @@ function HeaderSection({
           previewUrl={header.logoImage}
           aspectClass="aspect-[2/1] max-h-24 object-contain bg-muted/30"
           onUpload={onLogoUpload}
-          onClear={header.logoImage ? () => onPatch({ logoImage: undefined }) : undefined}
+          onClear={header.logoImage ? () => onPatch({ logoImage: "" }) : undefined}
         />
         <div className="mt-3">
           <p className="mb-2 text-xs font-bold text-muted-foreground">موضع الشعار — ثابت ولا يتغير مع اللغة</p>

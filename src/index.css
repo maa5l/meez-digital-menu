@@ -219,11 +219,18 @@ All colors MUST be HSL.
     }
   }
 
-  /* حجم خط المنيو الافتراضي — 18px */
+  /* الصغير = 18px الحالي. الكبير أوضح بدرجة تبقى داخل البطاقة */
   .menu-display-root {
-    --menu-font-size: 18px;
+    --menu-text-scale: 1;
+    --menu-display-scale: 1;
+    --menu-font-size: calc(18px * var(--menu-text-scale));
     font-size: var(--menu-font-size);
     line-height: 1.35;
+  }
+
+  .menu-display-root[data-menu-text="large"] {
+    --menu-text-scale: 1.28;
+    --menu-display-scale: 1.1;
   }
 
   .menu-display-root .menu-text {

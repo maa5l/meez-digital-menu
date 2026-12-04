@@ -52,7 +52,9 @@ const CropInfoCard = ({
       dir={lang === "ar" ? "rtl" : "ltr"}
       className={cn(
         "font-display font-black leading-snug text-[#1a1a1a]",
-        compact ? "text-sm" : "text-base md:text-lg",
+        compact
+          ? "text-[length:calc(14px*var(--menu-text-scale,1))]"
+          : "text-[length:calc(16px*var(--menu-text-scale,1))] md:text-[length:calc(18px*var(--menu-text-scale,1))]",
       )}
     >
       {value}

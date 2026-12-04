@@ -45,7 +45,7 @@ const CropFlavorChips = ({ notes, lang, accentColor, className }: Props) => {
           <span
             key={`${note}-${i}`}
             className={cn(
-              "inline-flex items-center rounded-full px-3.5 py-1.5 text-sm font-bold ring-1",
+              "inline-flex items-center rounded-full px-3.5 py-1.5 text-[length:calc(14px*var(--menu-text-scale,1))] font-bold ring-1",
               chipPalette[i % chipPalette.length],
             )}
             style={

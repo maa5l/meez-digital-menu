@@ -32,7 +32,7 @@ function MenuHeaderLogo({
     <img
       src={customization.logoImage}
       alt="logo"
-      className="w-auto object-contain"
+      className="w-auto max-w-full object-contain object-center"
       style={{ height: size, maxHeight: size }}
     />
   ) : (
@@ -57,20 +57,20 @@ const MenuHeaderChromeRow = ({
   trailing,
   layout = "inline",
 }: Props) => {
-  /** موضع ثابت على الشاشة — لا يتأثر بتبديل اللغة */
-  const logoOnRight = (customization.logoSide ?? "right") === "right";
+  /** السعرات تتبع اللغة: يمين بالعربي، يسار بالإنجليزي. الشعار على الجهة المقابلة */
+  const caloriesOnRight = lang === "ar";
   const calories = (
     <MenuCalorieDisclaimer
       lang={lang}
       textColor={textColor}
       merged
       board={layout === "board"}
-      align={logoOnRight ? "left" : "right"}
+      align={caloriesOnRight ? "right" : "left"}
     />
   );
 
   const logo = (
-    <div className="flex shrink-0 items-center gap-2">
+    <div className="flex shrink-0 items-center self-center gap-2">
       {trailing}
       <MenuHeaderLogo
         customization={customization}
@@ -86,7 +86,14 @@ const MenuHeaderChromeRow = ({
   const showAllergens = resolveHeaderAllergenIds(customization.headerAllergens).length > 0;
 
   const allergens = showAllergens ? (
-    <div className={cn("flex min-w-0", layout === "board" ? "w-full" : "justify-center overflow-hidden px-1")}>
+    <div
+      className={cn(
+        "flex min-w-0",
+        layout === "board"
+          ? "mt-auto w-[calc(100%+var(--header-inline)*2-16px)] shrink-0 [margin-inline:calc(var(--header-inline)*-1+8px)] pt-1.5"
+          : "justify-center overflow-hidden px-1",
+      )}
+    >
       <MenuHeaderAllergenLegend
         allergenIds={customization.headerAllergens}
         color={allergenColor}
@@ -97,7 +104,14 @@ const MenuHeaderChromeRow = ({
   ) : null;
 
   const calorieSlot = (
-    <div className={cn("shrink-0", layout === "inline" && "w-[9.4rem] lg:w-[14.2rem]")}>{calories}</div>
+    <div
+      className={cn(
+        "flex shrink-0",
+        layout === "board" ? "justify-end self-center" : "w-[9.4rem] lg:w-[14.2rem]",
+      )}
+    >
+      {calories}
+    </div>
   );
 
   if (layout === "board") {
@@ -105,7 +119,7 @@ const MenuHeaderChromeRow = ({
       <div
         key={lang}
         className={cn(
-          "flex w-full flex-col gap-8",
+          "flex h-full min-h-0 w-full flex-col",
           menuChromeMotion,
           "animate-in fade-in duration-300 fill-mode-both motion-reduce:animate-none",
           className,
@@ -113,15 +127,15 @@ const MenuHeaderChromeRow = ({
         dir="ltr"
       >
         <div className="flex min-h-[4.875rem] w-full items-center justify-between gap-4">
-          {logoOnRight ? (
+          {caloriesOnRight ? (
             <>
-              {calorieSlot}
               <div className="shrink-0">{logo}</div>
+              {calorieSlot}
             </>
           ) : (
             <>
-              <div className="shrink-0">{logo}</div>
               {calorieSlot}
+              <div className="shrink-0">{logo}</div>
             </>
           )}
         </div>
@@ -136,29 +150,29 @@ const MenuHeaderChromeRow = ({
       className={cn(
         "grid w-full items-center gap-x-2 md:gap-x-3",
         showAllergens
-          ? logoOnRight
-            ? "grid-cols-[9.4rem_minmax(0,1fr)_auto] lg:grid-cols-[14.2rem_minmax(0,1fr)_auto]"
-            : "grid-cols-[auto_minmax(0,1fr)_9.4rem] lg:grid-cols-[auto_minmax(0,1fr)_14.2rem]"
-          : logoOnRight
-            ? "grid-cols-[9.4rem_minmax(0,1fr)] lg:grid-cols-[14.2rem_minmax(0,1fr)]"
-            : "grid-cols-[auto_minmax(0,1fr)]",
+          ? caloriesOnRight
+            ? "grid-cols-[auto_minmax(0,1fr)_9.4rem] lg:grid-cols-[auto_minmax(0,1fr)_14.2rem]"
+            : "grid-cols-[9.4rem_minmax(0,1fr)_auto] lg:grid-cols-[14.2rem_minmax(0,1fr)_auto]"
+          : caloriesOnRight
+            ? "grid-cols-[auto_minmax(0,1fr)]"
+            : "grid-cols-[9.4rem_minmax(0,1fr)] lg:grid-cols-[14.2rem_minmax(0,1fr)]",
         menuChromeMotion,
         "animate-in fade-in duration-300 fill-mode-both motion-reduce:animate-none",
         className,
       )}
       dir="ltr"
     >
-      {logoOnRight ? (
-        <>
-          {calorieSlot}
-          {allergens}
-          <div className="justify-self-end">{logo}</div>
-        </>
-      ) : (
+      {caloriesOnRight ? (
         <>
           <div className="justify-self-start">{logo}</div>
           {allergens}
           <div className="justify-self-end">{calorieSlot}</div>
+        </>
+      ) : (
+        <>
+          {calorieSlot}
+          {allergens}
+          <div className="justify-self-end">{logo}</div>
         </>
       )}
     </div>

@@ -1,4 +1,5 @@
 import MenuHeaderChromeRow from "@/components/menu/MenuHeaderChromeRow";
+import { resolveHeaderAllergenIds } from "@/constants/allergens";
 import { useMenuLayoutMetrics } from "@/hooks/useMenuLayoutMetrics";
 import {
   getBoardHeaderMetrics,
@@ -35,6 +36,7 @@ const MenuVenueHeader = ({
 }: Props) => {
   const layout = useMenuLayoutMetrics();
   const board = getBoardHeaderMetrics(layout.viewportWidth);
+  const showAllergens = resolveHeaderAllergenIds(customization.headerAllergens).length > 0;
   const headerBg = customization.headerBgColor ?? `${palette.textColor}18`;
   const headerFg = customization.headerTextColor ?? palette.textColor;
   const bannerHasDesign = Boolean(customization.headerImage?.trim());
@@ -83,11 +85,12 @@ const MenuVenueHeader = ({
         )}
         style={{
           paddingTop: board.paddingTop,
-          paddingBottom: board.paddingBottom,
+          paddingBottom: showAllergens ? 6 : board.paddingBottom,
           paddingInline: board.paddingInline,
+          ["--header-inline" as string]: `${board.paddingInline}px`,
         }}
       >
-        <div className={cn("shrink-0", bannerSrc && "pointer-events-auto")}>
+        <div className={cn("flex h-full min-h-0 flex-1 flex-col", bannerSrc && "pointer-events-auto")}>
           <MenuHeaderChromeRow
             lang={lang}
             textColor={calorieColor}

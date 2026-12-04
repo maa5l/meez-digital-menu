@@ -29,10 +29,13 @@ export function sanitizeHexColor(input: unknown): string | null {
   return str;
 }
 
-/** السماح فقط بروابط http(s) أو data:image للخلفيات */
+/** السماح فقط بروابط http(s) أو data:image للخلفيات.
+ * سلسلة فارغة "" تُحفظ كما هي = حذف صريح للشعار/الصورة. */
 export function sanitizeImageUrl(input: unknown): string | undefined {
-  if (input == null || input === "") return undefined;
+  if (input == null) return undefined;
+  if (input === "") return "";
   const url = String(input).trim();
+  if (!url) return undefined;
   if (url.startsWith("data:image/")) {
     if (url.length > 2_000_000) return undefined;
     return url;

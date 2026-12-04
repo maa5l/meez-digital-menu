@@ -184,13 +184,15 @@ const CropDetailView = ({
           <h2
             className={cn(
               "font-display font-black leading-tight text-[#1a1a1a]",
-              isCompact ? "text-xl md:text-2xl" : "text-2xl md:text-3xl lg:text-4xl",
+              isCompact
+                ? "text-[length:calc(20px*var(--menu-text-scale,1))] md:text-[length:calc(24px*var(--menu-display-scale,1))]"
+                : "text-[length:calc(24px*var(--menu-display-scale,1))] md:text-[length:calc(30px*var(--menu-display-scale,1))] lg:text-[length:calc(36px*var(--menu-display-scale,1))]",
             )}
           >
             {profile.localized.beanName}
           </h2>
           {!isCompact && profile.originFields.length > 0 && (
-            <p className="text-sm font-semibold text-[#1a1a1a]/55 md:text-base">
+            <p className="text-[length:calc(14px*var(--menu-text-scale,1))] font-semibold text-[#1a1a1a]/55 md:text-[length:calc(16px*var(--menu-text-scale,1))]">
               {[profile.localized.country, profile.localized.region, profile.localized.process]
                 .filter((v) => v && v !== "—")
                 .join(" · ")}
@@ -250,7 +252,7 @@ const CropDetailView = ({
           <SectionTitle title={L.description} lang={lang} />
           <p
             className={cn(
-              "text-sm leading-relaxed text-[#1a1a1a]/80 md:text-base md:leading-relaxed",
+              "text-[length:calc(14px*var(--menu-text-scale,1))] leading-relaxed text-[#1a1a1a]/80 md:text-[length:calc(16px*var(--menu-text-scale,1))] md:leading-relaxed",
               lang === "ar" ? "text-right" : "text-left",
             )}
           >

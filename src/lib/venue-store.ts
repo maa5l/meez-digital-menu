@@ -278,7 +278,15 @@ export async function hydrateVenueFromIdbIfNeeded(userId: string): Promise<Venue
   // استرجع من IDB إذا المحلي فارغ أو بلا صور بينما IDB فيه صور
   const idbHasRicherImages =
     countVenueProductImages(fromIdb) > countVenueProductImages(current);
-  if (!isVenueEffectivelyEmpty(current) && !idbHasRicherImages) return current;
+  const idbHasHeader = Boolean(
+    fromIdb.menuSettings?.logoImage?.trim() || fromIdb.menuSettings?.headerImage?.trim(),
+  );
+  const currentHasHeader = Boolean(
+    current.menuSettings?.logoImage?.trim() || current.menuSettings?.headerImage?.trim(),
+  );
+  if (!isVenueEffectivelyEmpty(current) && !idbHasRicherImages && !(idbHasHeader && !currentHasHeader)) {
+    return current;
+  }
   const normalized = normalizeVenue(fromIdb);
   rememberVenueInMemory(userId, normalized);
   // حاول إعادة التعبئة في localStorage (قد تفشل بسبب الحجم — لا مشكلة)
@@ -506,6 +514,65 @@ function readLatestLocalVenue(userId: string): VenueData {
   return loadVenueData(userId);
 }
 
+/**
+ * دمج حقول الثيم من السحابة:
+ * - "" = حذف صريح محليًا → لا يُستكمل من السحابة
+ * - undefined = مفقود → يُؤخذ من السحابة إن وُجد
+ * - أي قيمة أخرى غير فارغة → تبقى المحلية
+ */
+function pickThemeField(current?: string, incoming?: string): string | undefined {
+  if (current === "") return "";
+  if (current === undefined) return incoming;
+  if (current.trim()) return current;
+  return incoming;
+}
+
+/** يكمل الشعار ولون الهيدر من السحابة فقط إن كانت المحلية undefined (وليس "") */
+export function mergeMissingHeaderTheme(local: VenueData, remote: VenueData): VenueData {
+  const current = local.menuSettings;
+  const incoming = remote.menuSettings;
+  if (!incoming) return local;
+  const cropsHeader = {
+    ...incoming.cropsHeader,
+    ...current.cropsHeader,
+    logoImage: pickThemeField(current.cropsHeader?.logoImage, incoming.cropsHeader?.logoImage),
+    headerImage: pickThemeField(current.cropsHeader?.headerImage, incoming.cropsHeader?.headerImage),
+    featuredImage: pickThemeField(
+      current.cropsHeader?.featuredImage,
+      incoming.cropsHeader?.featuredImage,
+    ),
+    headerBgColor: pickThemeField(
+      current.cropsHeader?.headerBgColor,
+      incoming.cropsHeader?.headerBgColor,
+    ),
+    headerTextColor: pickThemeField(
+      current.cropsHeader?.headerTextColor,
+      incoming.cropsHeader?.headerTextColor,
+    ),
+    logoSide: current.cropsHeader?.logoSide ?? incoming.cropsHeader?.logoSide,
+  };
+  return {
+    ...local,
+    menuSettings: {
+      ...current,
+      logoImage: pickThemeField(current.logoImage, incoming.logoImage),
+      headerImage: pickThemeField(current.headerImage, incoming.headerImage),
+      featuredImage: pickThemeField(current.featuredImage, incoming.featuredImage),
+      headerBgColor: pickThemeField(current.headerBgColor, incoming.headerBgColor),
+      headerTextColor: pickThemeField(current.headerTextColor, incoming.headerTextColor),
+      logoSide: current.logoSide ?? incoming.logoSide,
+      calorieTextColor: pickThemeField(current.calorieTextColor, incoming.calorieTextColor),
+      headerAllergenColor: pickThemeField(
+        current.headerAllergenColor,
+        incoming.headerAllergenColor,
+      ),
+      productsColors: current.productsColors ?? incoming.productsColors,
+      cropsColors: current.cropsColors ?? incoming.cropsColors,
+      cropsHeader,
+    },
+  };
+}
+
 function isLocalVenueNewer(local: VenueData, remote: VenueData): boolean {
   if (!local.updatedAt) return false;
   if (!remote.updatedAt) return !isVenueEffectivelyEmpty(local);
@@ -579,12 +646,17 @@ export async function pullVenueFromCloudDetailed(
     const known = getRememberedRemoteUpdatedAt(cacheKey);
     const localAfterMeta = readLatestLocalVenue(userId);
 
+    // مفقود فقط إذا الحقل undefined — "" حذف صريح وليس نقصًا
+    const localMissingHeader =
+      localAfterMeta.menuSettings?.logoImage === undefined &&
+      localAfterMeta.menuSettings?.headerImage === undefined;
     if (
       !force &&
       remoteUpdatedAt &&
       known === remoteUpdatedAt &&
       localAfterMeta.version === 1 &&
-      !isVenueEffectivelyEmpty(localAfterMeta)
+      !isVenueEffectivelyEmpty(localAfterMeta) &&
+      !localMissingHeader
     ) {
       return {
         venue: readLatestLocalVenue(userId),
@@ -609,9 +681,20 @@ export async function pullVenueFromCloudDetailed(
 
     // لا تستبدل محلياً أحدث (يشمل التصنيفات/المنتجات المضافة أثناء السحب)
     if (shouldKeepLocalOverRemote(latestLocal, remoteNorm)) {
-      await pushLocalVenueIfNeeded(userId, latestLocal);
+      const merged = mergeMissingHeaderTheme(latestLocal, remoteNorm);
+      const remoteHeader =
+        remoteNorm.menuSettings?.logoImage?.trim() ||
+        remoteNorm.menuSettings?.headerImage?.trim() ||
+        remoteNorm.menuSettings?.headerBgColor?.trim();
+      const localHeader =
+        latestLocal.menuSettings?.logoImage?.trim() ||
+        latestLocal.menuSettings?.headerImage?.trim() ||
+        latestLocal.menuSettings?.headerBgColor?.trim();
+      rememberVenueInMemory(userId, merged);
+      void idbSetVenue(userId, merged);
+      if (!remoteHeader || localHeader) await pushLocalVenueIfNeeded(userId, merged);
       return {
-        venue: readLatestLocalVenue(userId),
+        venue: merged,
         pullFailed: false,
         remoteUpdatedAt,
       };
@@ -620,9 +703,11 @@ export async function pullVenueFromCloudDetailed(
     // قبل الكتابة فوق التخزين — تحقق مرة أخيرة من تعديلات متزامنة
     const finalLocal = readLatestLocalVenue(userId);
     if (shouldKeepLocalOverRemote(finalLocal, remoteNorm)) {
-      await pushLocalVenueIfNeeded(userId, finalLocal);
+      const merged = mergeMissingHeaderTheme(finalLocal, remoteNorm);
+      rememberVenueInMemory(userId, merged);
+      void idbSetVenue(userId, merged);
       return {
-        venue: readLatestLocalVenue(userId),
+        venue: merged,
         pullFailed: false,
         remoteUpdatedAt,
       };
@@ -791,9 +876,11 @@ export async function syncVenueForDeviceIfStale(
     const remoteUpdatedAt = await fetchVenueUpdatedAtForDevice(code, force);
     const cacheKey = deviceRemoteUpdatedKey(code);
     const remembered = getRememberedRemoteUpdatedAt(cacheKey);
-    // لا تتخطّ المزامنة إن كان كاش الجهاز فارغاً رغم تطابق الختم
+    // لا تتخطّ المزامنة إن كانت نسخة الجهاز مفقودة أو فارغة رغم تطابق الختم
+    const snapshot = getLocalJson<{ venue?: VenueData } | null>(`${DEVICE_VENUE_PREFIX}${code}`, null);
     if (
       !force &&
+      snapshot?.venue?.version === 1 &&
       remoteUpdatedAt &&
       remembered === remoteUpdatedAt &&
       !isVenueEffectivelyEmpty(local)
@@ -806,13 +893,14 @@ export async function syncVenueForDeviceIfStale(
       const normalized = compactVenueForLocalStorage(normalizeVenue(remote));
       const ownerId = getDeviceOwnerUserId(code);
       // لا تكتب منيو الجهاز فوق meez:venue:{owner} — كانت تسبب وميض منيو ثانية/تلوث كاش المالك
-      setLocalJson(`${DEVICE_VENUE_PREFIX}${code}`, {
+      const saved = setLocalJson(`${DEVICE_VENUE_PREFIX}${code}`, {
         ...(ownerId ? { ownerUserId: ownerId } : {}),
         venue: normalized,
         syncedAt: new Date().toISOString(),
         remoteUpdatedAt: remoteUpdatedAt ?? undefined,
       });
-      rememberRemoteUpdatedAt(cacheKey, remoteUpdatedAt);
+      // لا تحفظ الختم إذا فشل حفظ المنيو محليًا، وإلا تبقى الشاشة على نسخة قديمة
+      if (saved) rememberRemoteUpdatedAt(cacheKey, remoteUpdatedAt);
       const changed = Boolean(remoteUpdatedAt && remoteUpdatedAt !== remembered);
       return { venue: normalized, changed: force || changed };
     }

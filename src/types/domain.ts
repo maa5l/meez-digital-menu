@@ -70,6 +70,9 @@ export type CropsTemplate = "molo" | "pureshelf";
 /** ترتيب العرض في المنيو: يدوي برقم أو عشوائي */
 export type CatalogOrderMode = "manual" | "random";
 
+/** حجم نص المنيو. الصغير = المقاس الحالي */
+export type MenuTextSize = "small" | "large";
+
 /** ألوان منيو — منتجات أو محاصيل */
 export type MenuPalette = {
   bgColor: string;
@@ -117,6 +120,8 @@ export type MenuSettings = {
   productsOrderMode?: CatalogOrderMode;
   /** ترتيب محاصيل المنيو: يدوي (sortOrder) أو عشوائي */
   cropsOrderMode?: CatalogOrderMode;
+  /** حجم النص في المنيو. small = الحجم الحالي */
+  menuTextSize?: MenuTextSize;
   /** ألوان منيو المنتجات */
   productsColors?: MenuPalette;
   /** ألوان منيو المحاصيل */

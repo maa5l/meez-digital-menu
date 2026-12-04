@@ -91,6 +91,7 @@ export function migrateMenuSettings(settings: MenuSettings): MenuSettings {
             : "featured",
     cropsTemplate:
       safeSettings.cropsTemplate === "pureshelf" ? "pureshelf" : "molo",
+    menuTextSize: safeSettings.menuTextSize === "large" ? "large" : "small",
     headerAllergens: sanitizeHeaderAllergenIds(safeSettings.headerAllergens),
     cropsHeader,
     productsColors: {

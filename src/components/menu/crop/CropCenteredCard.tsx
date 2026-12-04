@@ -66,10 +66,10 @@ function CenteredField({
         className={cn(
           "w-full font-display font-black leading-snug drop-shadow-md",
           large
-            ? "text-[22px] md:text-[26px] lg:text-[30px]"
+            ? "text-[length:calc(22px*var(--menu-display-scale,1))] md:text-[length:calc(26px*var(--menu-display-scale,1))] lg:text-[length:calc(30px*var(--menu-display-scale,1))]"
             : compact
-              ? "mt-1 text-base md:text-lg"
-              : "mt-1 text-lg md:text-xl lg:text-2xl",
+              ? "mt-1 text-[length:calc(16px*var(--menu-text-scale,1))] md:text-[length:calc(18px*var(--menu-text-scale,1))]"
+              : "mt-1 text-[length:calc(18px*var(--menu-text-scale,1))] md:text-[length:calc(20px*var(--menu-text-scale,1))] lg:text-[length:calc(24px*var(--menu-display-scale,1))]",
         )}
         style={{ color: fg }}
       >
@@ -158,10 +158,10 @@ const CropCenteredCard = ({
           className={cn(
             "shrink-0 w-full text-center font-display font-black leading-tight drop-shadow-md",
             useLargeType
-              ? "text-[28px] md:text-[34px] lg:text-[40px]"
+              ? "text-[length:calc(28px*var(--menu-display-scale,1))] md:text-[length:calc(34px*var(--menu-display-scale,1))] lg:text-[length:calc(40px*var(--menu-display-scale,1))]"
               : isCompact
-                ? "text-lg md:text-xl ipad-lg:text-2xl"
-                : "text-2xl md:text-3xl lg:text-4xl",
+                ? "text-[length:calc(18px*var(--menu-text-scale,1))] md:text-[length:calc(20px*var(--menu-text-scale,1))] ipad-lg:text-[length:calc(24px*var(--menu-display-scale,1))]"
+                : "text-[length:calc(24px*var(--menu-display-scale,1))] md:text-[length:calc(30px*var(--menu-display-scale,1))] lg:text-[length:calc(36px*var(--menu-display-scale,1))]",
           )}
           style={{ color: fg }}
         >
@@ -200,10 +200,10 @@ const CropCenteredCard = ({
             className={cn(
               "shrink-0 w-full text-center font-bold leading-relaxed opacity-95 drop-shadow-md",
               useLargeType
-                ? "mx-auto max-w-xl text-[16px] md:text-[18px] lg:text-[20px]"
+                ? "mx-auto max-w-xl text-[length:calc(16px*var(--menu-text-scale,1))] md:text-[length:calc(18px*var(--menu-text-scale,1))] lg:text-[length:calc(20px*var(--menu-text-scale,1))]"
                 : isCompact
-                  ? "line-clamp-2 max-w-full text-xs md:text-sm"
-                  : "max-w-sm text-base md:text-lg lg:text-xl",
+                  ? "line-clamp-2 max-w-full text-[length:calc(12px*var(--menu-text-scale,1))] md:text-[length:calc(14px*var(--menu-text-scale,1))]"
+                  : "max-w-sm text-[length:calc(16px*var(--menu-text-scale,1))] md:text-[length:calc(18px*var(--menu-text-scale,1))] lg:text-[length:calc(20px*var(--menu-text-scale,1))]",
             )}
             style={{ color: fg }}
           >

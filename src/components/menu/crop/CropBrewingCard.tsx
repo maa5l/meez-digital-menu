@@ -38,7 +38,9 @@ const CropBrewingCard = ({ brewing, lang, accentColor, className }: Props) => {
         >
           <Coffee className="h-4 w-4" strokeWidth={2} />
         </span>
-        <h3 className="font-display text-base font-black text-[#1a1a1a] md:text-lg">{L.brewing}</h3>
+        <h3 className="font-display text-[length:calc(16px*var(--menu-text-scale,1))] font-black text-[#1a1a1a] md:text-[length:calc(18px*var(--menu-text-scale,1))]">
+          {L.brewing}
+        </h3>
       </div>
       <div className="grid grid-cols-2 gap-2.5 p-3.5 md:gap-3 md:p-4">
         {fields.map((f) => (

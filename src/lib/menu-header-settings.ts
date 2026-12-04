@@ -1,6 +1,8 @@
 import type { MenuHeaderCustomization, MenuSettings } from "@/types/domain";
 
 function normalizeImageUrl(value?: string): string | undefined {
+  // "" = حذف صريح — لا نحوّله إلى undefined
+  if (value === "") return "";
   const trimmed = value?.trim();
   return trimmed ? trimmed : undefined;
 }
