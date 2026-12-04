@@ -80,7 +80,8 @@ const ProductCenteredCard = ({
   const heroImage = getProductLandscapeImage(product) || getProductPortraitImage(product);
 
   const labelCls = "text-[10px] font-bold leading-none opacity-55 md:text-[11px]";
-  const valueCls = "mt-0.5 text-sm font-black leading-snug text-[color:var(--menu-ink,#1a1a1a)] md:text-base";
+  const valueCls =
+    "mt-0.5 text-[length:calc(14px*var(--menu-text-scale,1))] font-black leading-snug text-[color:var(--menu-ink,#1a1a1a)] md:text-[length:calc(16px*var(--menu-text-scale,1))]";
 
   return (
     <article
@@ -159,7 +160,7 @@ const ProductCenteredCard = ({
               <ScriptAlignedText
                 value={localized.description}
                 fallback={textFallback}
-                className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug text-[color:color-mix(in_srgb,var(--menu-ink,#1a1a1a)_85%,transparent)] md:text-sm"
+                className="mt-0.5 line-clamp-2 text-[length:calc(12px*var(--menu-text-scale,1))] font-semibold leading-snug text-[color:color-mix(in_srgb,var(--menu-ink,#1a1a1a)_85%,transparent)] md:text-[length:calc(14px*var(--menu-text-scale,1))]"
               />
             </div>
           )}

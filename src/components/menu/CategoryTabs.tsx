@@ -71,7 +71,7 @@ const CategoryTabs = ({
                 dir={tabsDir}
                 className={cn(
                   "touch-manipulation shrink-0 self-center rounded-full border px-4 py-1.5",
-                  "text-sm font-bold transition-colors md:px-5 md:py-2",
+                  "text-[length:calc(14px*var(--menu-text-scale,1))] font-bold transition-colors md:px-5 md:py-2",
                   active ? "border-transparent" : "border-transparent bg-transparent",
                 )}
                 style={

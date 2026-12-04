@@ -63,3 +63,4 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'updated_at', NOW());
 END;
 $$;
+image.png

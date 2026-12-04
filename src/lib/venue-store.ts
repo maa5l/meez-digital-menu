@@ -278,7 +278,15 @@ export async function hydrateVenueFromIdbIfNeeded(userId: string): Promise<Venue
   // استرجع من IDB إذا المحلي فارغ أو بلا صور بينما IDB فيه صور
   const idbHasRicherImages =
     countVenueProductImages(fromIdb) > countVenueProductImages(current);
-  if (!isVenueEffectivelyEmpty(current) && !idbHasRicherImages) return current;
+  const idbHasHeader = Boolean(
+    fromIdb.menuSettings?.logoImage?.trim() || fromIdb.menuSettings?.headerImage?.trim(),
+  );
+  const currentHasHeader = Boolean(
+    current.menuSettings?.logoImage?.trim() || current.menuSettings?.headerImage?.trim(),
+  );
+  if (!isVenueEffectivelyEmpty(current) && !idbHasRicherImages && !(idbHasHeader && !currentHasHeader)) {
+    return current;
+  }
   const normalized = normalizeVenue(fromIdb);
   rememberVenueInMemory(userId, normalized);
   // حاول إعادة التعبئة في localStorage (قد تفشل بسبب الحجم — لا مشكلة)
@@ -506,6 +514,44 @@ function readLatestLocalVenue(userId: string): VenueData {
   return loadVenueData(userId);
 }
 
+function pickText(current?: string, incoming?: string): string | undefined {
+  return current?.trim() ? current : incoming;
+}
+
+/** يكمل الشعار ولون الهيدر من السحابة إذا النسخة المحلية فقدتهما */
+export function mergeMissingHeaderTheme(local: VenueData, remote: VenueData): VenueData {
+  const current = local.menuSettings;
+  const incoming = remote.menuSettings;
+  if (!incoming) return local;
+  const cropsHeader = {
+    ...incoming.cropsHeader,
+    ...current.cropsHeader,
+    logoImage: pickText(current.cropsHeader?.logoImage, incoming.cropsHeader?.logoImage),
+    headerImage: pickText(current.cropsHeader?.headerImage, incoming.cropsHeader?.headerImage),
+    featuredImage: pickText(current.cropsHeader?.featuredImage, incoming.cropsHeader?.featuredImage),
+    headerBgColor: pickText(current.cropsHeader?.headerBgColor, incoming.cropsHeader?.headerBgColor),
+    headerTextColor: pickText(current.cropsHeader?.headerTextColor, incoming.cropsHeader?.headerTextColor),
+    logoSide: current.cropsHeader?.logoSide ?? incoming.cropsHeader?.logoSide,
+  };
+  return {
+    ...local,
+    menuSettings: {
+      ...current,
+      logoImage: pickText(current.logoImage, incoming.logoImage),
+      headerImage: pickText(current.headerImage, incoming.headerImage),
+      featuredImage: pickText(current.featuredImage, incoming.featuredImage),
+      headerBgColor: pickText(current.headerBgColor, incoming.headerBgColor),
+      headerTextColor: pickText(current.headerTextColor, incoming.headerTextColor),
+      logoSide: current.logoSide ?? incoming.logoSide,
+      calorieTextColor: pickText(current.calorieTextColor, incoming.calorieTextColor),
+      headerAllergenColor: pickText(current.headerAllergenColor, incoming.headerAllergenColor),
+      productsColors: current.productsColors ?? incoming.productsColors,
+      cropsColors: current.cropsColors ?? incoming.cropsColors,
+      cropsHeader,
+    },
+  };
+}
+
 function isLocalVenueNewer(local: VenueData, remote: VenueData): boolean {
   if (!local.updatedAt) return false;
   if (!remote.updatedAt) return !isVenueEffectivelyEmpty(local);
@@ -579,12 +625,15 @@ export async function pullVenueFromCloudDetailed(
     const known = getRememberedRemoteUpdatedAt(cacheKey);
     const localAfterMeta = readLatestLocalVenue(userId);
 
+    const localMissingHeader = !localAfterMeta.menuSettings?.logoImage?.trim()
+      && !localAfterMeta.menuSettings?.headerImage?.trim();
     if (
       !force &&
       remoteUpdatedAt &&
       known === remoteUpdatedAt &&
       localAfterMeta.version === 1 &&
-      !isVenueEffectivelyEmpty(localAfterMeta)
+      !isVenueEffectivelyEmpty(localAfterMeta) &&
+      !localMissingHeader
     ) {
       return {
         venue: readLatestLocalVenue(userId),
@@ -609,9 +658,20 @@ export async function pullVenueFromCloudDetailed(
 
     // لا تستبدل محلياً أحدث (يشمل التصنيفات/المنتجات المضافة أثناء السحب)
     if (shouldKeepLocalOverRemote(latestLocal, remoteNorm)) {
-      await pushLocalVenueIfNeeded(userId, latestLocal);
+      const merged = mergeMissingHeaderTheme(latestLocal, remoteNorm);
+      const remoteHeader =
+        remoteNorm.menuSettings?.logoImage?.trim() ||
+        remoteNorm.menuSettings?.headerImage?.trim() ||
+        remoteNorm.menuSettings?.headerBgColor?.trim();
+      const localHeader =
+        latestLocal.menuSettings?.logoImage?.trim() ||
+        latestLocal.menuSettings?.headerImage?.trim() ||
+        latestLocal.menuSettings?.headerBgColor?.trim();
+      rememberVenueInMemory(userId, merged);
+      void idbSetVenue(userId, merged);
+      if (!remoteHeader || localHeader) await pushLocalVenueIfNeeded(userId, merged);
       return {
-        venue: readLatestLocalVenue(userId),
+        venue: merged,
         pullFailed: false,
         remoteUpdatedAt,
       };
@@ -620,9 +680,11 @@ export async function pullVenueFromCloudDetailed(
     // قبل الكتابة فوق التخزين — تحقق مرة أخيرة من تعديلات متزامنة
     const finalLocal = readLatestLocalVenue(userId);
     if (shouldKeepLocalOverRemote(finalLocal, remoteNorm)) {
-      await pushLocalVenueIfNeeded(userId, finalLocal);
+      const merged = mergeMissingHeaderTheme(finalLocal, remoteNorm);
+      rememberVenueInMemory(userId, merged);
+      void idbSetVenue(userId, merged);
       return {
-        venue: readLatestLocalVenue(userId),
+        venue: merged,
         pullFailed: false,
         remoteUpdatedAt,
       };

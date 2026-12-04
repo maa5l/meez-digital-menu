@@ -323,6 +323,7 @@ const MenuDisplayShell = ({
     <div
       className="menu-display-root relative h-screen overflow-hidden flex flex-col"
       dir={lang === "ar" ? "rtl" : "ltr"}
+      data-menu-text={settings.menuTextSize === "large" ? "large" : "small"}
       style={palettePageStyle(pagePalette)}
     >
       <MenuSyncBanner syncing={venue.isSyncing} notice={venue.syncNotice} error={venue.syncError} />

@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { THEME_PREVIEW_DRAFT_EVENT, THEME_PREVIEW_VENUE_EVENT } from "@/lib/theme-preview-draft";
+import { useVenueData } from "@/hooks/useVenueData";
 import { Monitor, Smartphone } from "lucide-react";
 import type { ThemeSectionId } from "@/pages/dashboard/theme/theme-sections";
 import { cn } from "@/lib/utils";
@@ -44,8 +46,10 @@ export function ThemePreviewFrame({
   className,
 }: Props) {
   const src = activeSection.startsWith("crops") ? cropsPreviewUrl : productsPreviewUrl;
+  const [venue] = useVenueData();
   const [ready, setReady] = useState(false);
   const [orient, setOrient] = useOrientation(orientation, onOrientationChange);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const viewport = orient === "landscape" ? IPAD_LANDSCAPE : IPAD_PORTRAIT;
   const displayWidth = DISPLAY_WIDTH[orient];
@@ -65,6 +69,36 @@ export function ThemePreviewFrame({
     const timer = window.setTimeout(() => setReady(true), 500);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    const send = () => {
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: THEME_PREVIEW_DRAFT_EVENT },
+        window.location.origin,
+      );
+    };
+    send();
+    const retry = window.setTimeout(send, 400);
+    window.addEventListener(THEME_PREVIEW_DRAFT_EVENT, send);
+    return () => {
+      window.clearTimeout(retry);
+      window.removeEventListener(THEME_PREVIEW_DRAFT_EVENT, send);
+    };
+  }, [ready, src, orient]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const sendVenue = () => {
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: THEME_PREVIEW_VENUE_EVENT, menuSettings: venue.menuSettings },
+        window.location.origin,
+      );
+    };
+    sendVenue();
+    const retry = window.setTimeout(sendVenue, 600);
+    return () => window.clearTimeout(retry);
+  }, [ready, src, orient, venue.menuSettings]);
 
   return (
     <div className={cn("flex flex-col items-center gap-3", className)}>
@@ -99,7 +133,8 @@ export function ThemePreviewFrame({
         >
           {ready ? (
             <iframe
-              key={src}
+              ref={iframeRef}
+              key={`${src}-${orient}`}
               title="معاينة المنيو"
               src={src}
               className="absolute left-0 top-0 border-0 bg-white"

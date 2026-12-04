@@ -65,6 +65,16 @@ export async function updateVenueDataRpc(
   };
 }
 
+function venueFromPreviewPayload(payload: unknown): VenueData | null {
+  if (!payload || typeof payload !== "object") return null;
+  const row = payload as Record<string, unknown>;
+  if (row.version === 1 && row.menuSettings && typeof row.menuSettings === "object") {
+    return payload as VenueData;
+  }
+  if (row.ok === true) return venueFromPreviewPayload(row.data);
+  return null;
+}
+
 export async function fetchDashboardPreviewVenue(force = false): Promise<VenueData | null> {
   if (!isSupabaseConfigured() || appEnv.useLocalMockAuth) return null;
 
@@ -81,8 +91,7 @@ export async function fetchDashboardPreviewVenue(force = false): Promise<VenueDa
         return null;
       }
 
-      if (!data || typeof data !== "object") return null;
-      return data as VenueData;
+      return venueFromPreviewPayload(data);
     },
     RPC_TTL_MS,
     force,

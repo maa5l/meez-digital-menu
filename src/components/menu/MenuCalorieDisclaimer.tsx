@@ -103,7 +103,9 @@ const MenuCalorieDisclaimer = ({
   const cards = (
     <ul
       className={cn(
-        board ? "flex flex-nowrap gap-3" : "flex w-full flex-wrap justify-center",
+        board
+          ? "flex w-[clamp(104px,10.5vw,120px)] flex-col items-stretch gap-px"
+          : "flex w-full flex-wrap justify-center",
         !board && (compact ? "gap-0.5" : "max-w-xs gap-1"),
         !compact && (onRight ? "ml-auto" : "mr-auto"),
         menuChromeMotion,
@@ -116,16 +118,16 @@ const MenuCalorieDisclaimer = ({
           key={id}
           aria-label={detail}
           className={cn(
-            "shrink-0 bg-[rgba(70,25,5,0.24)]",
+            "shrink-0 bg-[rgba(70,25,5,0.12)]",
             board
-              ? "min-w-[clamp(112px,11.87vw,178px)] rounded-[clamp(16px,1.6vw,24px)] px-[clamp(12px,1.47vw,22px)] py-[clamp(8px,0.93vw,14px)]"
+              ? "flex flex-col items-center justify-center gap-px overflow-hidden rounded-md px-1.5 py-0.5 text-center"
               : "rounded-lg",
             !board && (compact ? "w-[4.55rem] px-1 py-0.5" : "w-full px-2.5 py-1.5"),
           )}
         >
-          <div className="flex items-center gap-0.5">
+          <div className={cn("flex min-w-0 items-center gap-1", board && "w-full justify-center")}>
             <Icon
-              className={board ? "h-[18px] w-[18px] shrink-0" : compact ? "h-2.5 w-2.5 shrink-0" : "h-4 w-4 shrink-0"}
+              className={board ? "h-2 w-2 shrink-0" : compact ? "h-2.5 w-2.5 shrink-0" : "h-4 w-4 shrink-0"}
               strokeWidth={board ? 1.6 : 2.25}
               style={{ color: textColor }}
               aria-hidden
@@ -133,35 +135,53 @@ const MenuCalorieDisclaimer = ({
             <span
               className={cn(
                 "whitespace-nowrap font-medium leading-none",
-                board ? "text-[clamp(13px,1.2vw,18px)]" : compact ? "text-[7px]" : "text-[11px]",
+                board ? "text-[10px]" : compact ? "text-[7px]" : "text-[11px]",
               )}
               style={{ color: textColor }}
             >
               {label}
             </span>
           </div>
-          <div
-            dir="ltr"
-            className={cn(
-              "font-extrabold leading-none tracking-tight",
-              board ? "mt-1 text-[clamp(22px,2.27vw,34px)]" : "mt-0.5",
-              lang === "ar" ? "text-right" : "text-left",
-              !board && (compact ? "text-[10px]" : "text-sm"),
-            )}
-            style={{ color: textColor }}
-          >
-            {value}
-          </div>
-          <div
-            className={cn(
-              "whitespace-nowrap font-normal leading-none",
-              board ? "mt-1 text-[clamp(12px,1vw,15px)]" : "mt-0.5 opacity-80",
-              !board && (compact ? "text-[6px]" : "text-[10px]"),
-            )}
-            style={{ color: textColor }}
-          >
-            {unit}
-          </div>
+          {board ? (
+            <>
+              <div
+                dir="ltr"
+                className="w-full text-center text-[10px] font-extrabold leading-none tracking-tight"
+                style={{ color: textColor }}
+              >
+                {value}
+              </div>
+              <div
+                className="w-full text-center text-[7px] font-medium leading-none opacity-80"
+                style={{ color: textColor }}
+              >
+                {unit}
+              </div>
+            </>
+          ) : (
+            <>
+              <div
+                dir="ltr"
+                className={cn(
+                  "mt-0.5 font-extrabold leading-none tracking-tight",
+                  lang === "ar" ? "text-right" : "text-left",
+                  compact ? "text-[10px]" : "text-sm",
+                )}
+                style={{ color: textColor }}
+              >
+                {value}
+              </div>
+              <div
+                className={cn(
+                  "mt-0.5 whitespace-nowrap font-normal leading-none opacity-80",
+                  compact ? "text-[6px]" : "text-[10px]",
+                )}
+                style={{ color: textColor }}
+              >
+                {unit}
+              </div>
+            </>
+          )}
         </li>
       ))}
     </ul>

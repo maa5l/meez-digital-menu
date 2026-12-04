@@ -198,11 +198,14 @@ function ProductCardFooterCompact({
   const localized = localizeProduct(product, lang);
   const isEn = lang === "en";
 
-  const labelCls = "text-[8px] font-bold leading-none tracking-wide text-[color:color-mix(in_srgb,var(--menu-ink,#1a1a1a)_50%,transparent)]";
+  const labelCls =
+    "text-[length:calc(8px*var(--menu-text-scale,1))] font-bold leading-none tracking-wide text-[color:color-mix(in_srgb,var(--menu-ink,#1a1a1a)_50%,transparent)]";
   const nameValueCls =
-    "block w-full min-w-0 text-[11px] font-bold leading-snug text-[color:var(--menu-ink,#1a1a1a)] line-clamp-2 break-words";
-  const primaryCls = "min-h-[1.15rem] text-[11px] font-black leading-none text-[color:var(--menu-ink,#1a1a1a)]";
-  const secondaryCls = "text-[10px] font-bold leading-snug text-[color:var(--menu-ink,#1a1a1a)]";
+    "block w-full min-w-0 text-[length:calc(11px*var(--menu-text-scale,1))] font-bold leading-snug text-[color:var(--menu-ink,#1a1a1a)] line-clamp-2 break-words";
+  const primaryCls =
+    "min-h-[1.15rem] text-[length:calc(11px*var(--menu-text-scale,1))] font-black leading-none text-[color:var(--menu-ink,#1a1a1a)]";
+  const secondaryCls =
+    "text-[length:calc(10px*var(--menu-text-scale,1))] font-bold leading-snug text-[color:var(--menu-ink,#1a1a1a)]";
 
   const cellCls = (side: "right" | "left") =>
     cn(
@@ -329,8 +332,10 @@ export const ProductCardFooter = ({
 
   if (layout === "panel") {
     const labelCls = "text-[9px] font-bold leading-none opacity-55 md:text-[10px]";
-    const valueCls = "mt-0.5 text-xs font-black leading-snug text-[color:var(--menu-ink,#1a1a1a)] md:text-sm";
-    const secondaryCls = "mt-0.5 text-[10px] font-semibold leading-snug text-[color:var(--menu-ink,#1a1a1a)] md:text-xs";
+    const valueCls =
+      "mt-0.5 text-[length:calc(12px*var(--menu-text-scale,1))] font-black leading-snug text-[color:var(--menu-ink,#1a1a1a)] md:text-[length:calc(14px*var(--menu-text-scale,1))]";
+    const secondaryCls =
+      "mt-0.5 text-[length:calc(10px*var(--menu-text-scale,1))] font-semibold leading-snug text-[color:var(--menu-ink,#1a1a1a)] md:text-[length:calc(12px*var(--menu-text-scale,1))]";
 
     const panelField = (
       label: string,

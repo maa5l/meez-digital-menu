@@ -25,7 +25,7 @@ export const ProductListItemLabel = ({
     <div dir="ltr" className="flex shrink-0 flex-col items-start justify-center gap-0.5">
       <span
         className={cn(
-          "inline-flex items-center gap-0.5 text-[14px] font-bold leading-none",
+          "inline-flex items-center gap-0.5 text-[length:calc(14px*var(--menu-text-scale,1))] font-bold leading-none",
           active
             ? "text-white/80"
             : "text-[color:color-mix(in_srgb,var(--menu-ink,#1a1a1a)_70%,transparent)]",
@@ -61,7 +61,7 @@ export const ProductListItemLabel = ({
       <div
         dir={lang === "ar" ? "rtl" : "ltr"}
         className={cn(
-          "truncate font-display text-[20px] font-black leading-tight",
+          "truncate font-display text-[length:calc(20px*var(--menu-text-scale,1))] font-black leading-tight",
           active ? "text-white" : "text-[color:var(--menu-ink,#1a1a1a)]",
         )}
       >
@@ -70,7 +70,7 @@ export const ProductListItemLabel = ({
       <div
         dir="ltr"
         className={cn(
-          "mt-0.5 flex items-center text-[18px] font-semibold leading-tight",
+          "mt-0.5 flex items-center text-[length:calc(18px*var(--menu-text-scale,1))] font-semibold leading-tight",
           active ? "text-white/75" : "text-[color:color-mix(in_srgb,var(--menu-ink,#1a1a1a)_50%,transparent)]",
           lang === "ar" ? "justify-end" : "justify-start",
         )}

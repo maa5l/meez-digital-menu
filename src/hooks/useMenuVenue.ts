@@ -2,13 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { VenueData } from "@/types/venue";
 import {
   createEmptyVenueData,
+  getCurrentUserId,
+  isVenueEffectivelyEmpty,
   loadCurrentVenueData,
   loadVenueForDevice,
+  mergeMissingHeaderTheme,
   syncVenueForDeviceIfStale,
 } from "@/lib/venue-store";
-import { mergeVenueWithPreviewDraft, THEME_PREVIEW_DRAFT_EVENT, THEME_PREVIEW_DRAFT_KEY } from "@/lib/theme-preview-draft";
+import { mergeVenueWithPreviewDraft, THEME_PREVIEW_DRAFT_EVENT, THEME_PREVIEW_DRAFT_KEY, THEME_PREVIEW_VENUE_EVENT } from "@/lib/theme-preview-draft";
 import { fetchDashboardPreviewVenue } from "@/services/core/platform-security";
-import { shouldUseVenueDatabase, invalidateDeviceVenueCache } from "@/services/venue/venue-supabase.service";
+import { fetchVenueFromDatabase, shouldUseVenueDatabase, invalidateDeviceVenueCache } from "@/services/venue/venue-supabase.service";
 import { usesSupabaseAuth } from "@/config/env";
 import { debounce, throttle } from "@/lib/throttle";
 import { MENU_KIOSK_RESET_EVENT } from "@/lib/menu-kiosk";
@@ -16,13 +19,21 @@ import { isKioskMode } from "@/lib/kiosk-mode";
 import { MENU_VENUE_POLL_MS } from "@/config/venue-sync";
 import {
   classifyUserFacingError,
-  menuUpdateNotice,
   type UserFacingError,
 } from "@/lib/user-facing-errors";
 import { logger } from "@/lib/logger";
 
 const VENUE_UPDATED = "meez:venue-updated";
 const AUTO_RETRY_MS = 8_000;
+
+/** يتجاهل وقت الحفظ وبيانات الصور حتى لا تُعاد هوية المنيو عند تغيّر الختم فقط */
+function venuePresentationKey(venue: VenueData): string {
+  return JSON.stringify(venue, (key, value: unknown) => {
+    if (key === "updatedAt" || key === "syncedAt") return undefined;
+    if (typeof value === "string" && value.startsWith("data:image")) return value.length;
+    return value;
+  });
+}
 
 export type MenuVenueResult = VenueData & {
   isCatalogResolved: boolean;
@@ -57,14 +68,12 @@ export function useMenuVenue(
   const mountedRef = useRef(true);
   const catalogResolvedRef = useRef(false);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout>>();
-  const syncNoticeTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
       if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
-      if (syncNoticeTimerRef.current) clearTimeout(syncNoticeTimerRef.current);
     };
   }, []);
 
@@ -73,15 +82,6 @@ export function useMenuVenue(
     retryTimerRef.current = setTimeout(() => {
       if (mountedRef.current) forceReload();
     }, AUTO_RETRY_MS);
-  }, []);
-
-  const flashSyncNotice = useCallback(() => {
-    if (!mountedRef.current) return;
-    setSyncNotice(menuUpdateNotice());
-    if (syncNoticeTimerRef.current) clearTimeout(syncNoticeTimerRef.current);
-    syncNoticeTimerRef.current = setTimeout(() => {
-      if (mountedRef.current) setSyncNotice(null);
-    }, 3_000);
   }, []);
 
   const reloadFull = useCallback(
@@ -105,13 +105,26 @@ export function useMenuVenue(
         if (isPreview) {
           let next = loadCurrentVenueData();
           if (shouldUseVenueDatabase() && usesSupabaseAuth()) {
-            const fromRpc = await fetchDashboardPreviewVenue(force);
+            const userId = getCurrentUserId();
+            let fromRpc: VenueData | null = null;
+            if (userId) {
+              for (let attempt = 0; attempt < 2 && !fromRpc; attempt += 1) {
+                try {
+                  fromRpc = await fetchVenueFromDatabase(userId, true);
+                } catch {
+                  fromRpc = null;
+                  await new Promise((resolve) => setTimeout(resolve, 700));
+                }
+              }
+            }
+            if (!fromRpc) fromRpc = await fetchDashboardPreviewVenue(true);
             if (fromRpc?.version === 1) {
               const rpcUpdated = fromRpc.updatedAt ?? "";
               const localUpdated = next.updatedAt ?? "";
-              if (force || !localUpdated || rpcUpdated >= localUpdated) {
-                next = fromRpc;
-              }
+              next =
+                !localUpdated || rpcUpdated >= localUpdated
+                  ? mergeMissingHeaderTheme(fromRpc, next)
+                  : mergeMissingHeaderTheme(next, fromRpc);
             }
           }
           if (mountedRef.current) {
@@ -122,9 +135,11 @@ export function useMenuVenue(
         }
 
         if (deviceCode && shouldUseVenueDatabase()) {
-          // اعرض الكاش المحلي فورًا حتى لا يومض «المنيو فارغ» أثناء المزامنة
-          const cached = loadVenueForDevice(deviceCode);
-          if (mountedRef.current) setVenue(cached);
+          // أول تحميل فقط يعرض الكاش. التحديث الدوري لا يستبدل الهوية بنسخة محلية ناقصة.
+          if (!catalogResolvedRef.current) {
+            const cached = loadVenueForDevice(deviceCode);
+            if (mountedRef.current) setVenue(cached);
+          }
 
           if (!navigator.onLine) {
             const offline = classifyUserFacingError(new Error("offline"), { online: false });
@@ -136,11 +151,18 @@ export function useMenuVenue(
           }
 
           if (force) invalidateDeviceVenueCache(deviceCode);
-          const { venue: fromCloud, changed } = await syncVenueForDeviceIfStale(deviceCode, force);
+          const { venue: fromCloud } = await syncVenueForDeviceIfStale(deviceCode, force);
           if (mountedRef.current) {
-            setVenue(fromCloud);
-            if (changed) flashSyncNotice();
-            else setSyncNotice(null);
+            setVenue((current) => {
+              if (!catalogResolvedRef.current) return fromCloud;
+              if (isVenueEffectivelyEmpty(fromCloud) && !isVenueEffectivelyEmpty(current)) {
+                return current;
+              }
+              return venuePresentationKey(current) === venuePresentationKey(fromCloud)
+                ? current
+                : fromCloud;
+            });
+            setSyncNotice(null);
             setSyncError(null);
           }
           return;
@@ -170,7 +192,7 @@ export function useMenuVenue(
         }
       }
     },
-    [deviceCode, isPreview, ready, load, scheduleAutoRetry, flashSyncNotice],
+    [deviceCode, isPreview, ready, load, scheduleAutoRetry],
   );
 
   const reloadDebounced = useMemo(
@@ -197,7 +219,7 @@ export function useMenuVenue(
 
     const applyPreviewDraft = () => {
       if (!isPreview || !mountedRef.current) return;
-      setVenue(mergeVenueWithPreviewDraft(loadCurrentVenueData()));
+      setVenue((current) => mergeVenueWithPreviewDraft(current));
     };
 
     const applyPreviewDraftDebounced = debounce(applyPreviewDraft, 400);
@@ -217,8 +239,36 @@ export function useMenuVenue(
       void reloadFull(true);
     };
 
+    const onPreviewMessage = (event: MessageEvent) => {
+      if (!isPreview || event.origin !== window.location.origin) return;
+      const data = event.data as { type?: string; menuSettings?: VenueData["menuSettings"] } | null;
+      if (!data?.type) return;
+      if (data.type === THEME_PREVIEW_VENUE_EVENT && data.menuSettings) {
+        const incoming = data.menuSettings;
+        setVenue((current) =>
+          mergeVenueWithPreviewDraft({
+            ...current,
+            menuSettings: {
+              ...current.menuSettings,
+              ...incoming,
+              logoImage: incoming.logoImage || current.menuSettings.logoImage,
+              headerImage: incoming.headerImage || current.menuSettings.headerImage,
+              featuredImage: incoming.featuredImage || current.menuSettings.featuredImage,
+              headerBgColor: incoming.headerBgColor || current.menuSettings.headerBgColor,
+              headerTextColor: incoming.headerTextColor || current.menuSettings.headerTextColor,
+              logoSide: incoming.logoSide || current.menuSettings.logoSide,
+            },
+          }),
+        );
+        return;
+      }
+      if (data.type !== THEME_PREVIEW_DRAFT_EVENT) return;
+      applyPreviewDraft();
+    };
+
     window.addEventListener(VENUE_UPDATED, onUpdate);
     window.addEventListener("storage", onStorage);
+    window.addEventListener("message", onPreviewMessage);
     window.addEventListener(THEME_PREVIEW_DRAFT_EVENT, applyPreviewDraftDebounced);
     window.addEventListener("online", onOnline);
 
@@ -245,6 +295,7 @@ export function useMenuVenue(
     return () => {
       window.removeEventListener(VENUE_UPDATED, onUpdate);
       window.removeEventListener("storage", onStorage);
+      window.removeEventListener("message", onPreviewMessage);
       window.removeEventListener(THEME_PREVIEW_DRAFT_EVENT, applyPreviewDraftDebounced);
       window.removeEventListener("online", onOnline);
       document.removeEventListener("visibilitychange", onVisible);

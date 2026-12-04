@@ -34,6 +34,7 @@ export const menuSettingsSchema = z.object({
   cropsTemplate: z.enum(["molo", "pureshelf"]),
   productsOrderMode: z.enum(["manual", "random"]).optional(),
   cropsOrderMode: z.enum(["manual", "random"]).optional(),
+  menuTextSize: z.enum(["small", "large"]).optional(),
   productsColors: menuPaletteSchema.optional(),
   cropsColors: menuPaletteSchema.optional(),
   cropsHeader: menuHeaderCustomizationSchema.optional(),

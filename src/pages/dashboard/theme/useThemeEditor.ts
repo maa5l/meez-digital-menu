@@ -54,9 +54,23 @@ export function useThemeEditor() {
 
   const pushPreviewDraft = useMemo(
 
-    () => debounce((next: MenuSettings) => setThemePreviewDraft(next), 900),
+    () => debounce((next: MenuSettings) => {
+      const saved = venue.menuSettings;
+      setThemePreviewDraft({
+        ...next,
+        logoImage: next.logoImage || saved.logoImage,
+        headerImage: next.headerImage || saved.headerImage,
+        featuredImage: next.featuredImage || saved.featuredImage,
+        headerBgColor: next.headerBgColor || saved.headerBgColor,
+        headerTextColor: next.headerTextColor || saved.headerTextColor,
+        logoSide: next.logoSide ?? saved.logoSide,
+        productsColors: next.productsColors ?? saved.productsColors,
+        cropsColors: next.cropsColors ?? saved.cropsColors,
+        cropsHeader: next.cropsHeader ?? saved.cropsHeader,
+      });
+    }, 900),
 
-    [],
+    [venue.menuSettings],
 
   );
 
@@ -70,6 +84,28 @@ export function useThemeEditor() {
     hydratedRef.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- hydrate once when loading completes
   }, [venueLoading]);
+
+  // إذا وصلت نسخة السحابة وفيها الشعار أو لون الهيدر، كمّل النموذج بدون مسح التعديل الحالي
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    const saved = venue.menuSettings;
+    setSettings((current) => {
+      const missingLogo = !current.logoImage?.trim() && Boolean(saved.logoImage?.trim());
+      const missingHeader = !current.headerImage?.trim() && Boolean(saved.headerImage?.trim());
+      const missingColor = !current.headerBgColor?.trim() && Boolean(saved.headerBgColor?.trim());
+      const missingSide = !current.logoSide && Boolean(saved.logoSide);
+      if (!missingLogo && !missingHeader && !missingColor && !missingSide) return current;
+      return {
+        ...current,
+        logoImage: current.logoImage || saved.logoImage,
+        headerImage: current.headerImage || saved.headerImage,
+        featuredImage: current.featuredImage || saved.featuredImage,
+        headerBgColor: current.headerBgColor || saved.headerBgColor,
+        headerTextColor: current.headerTextColor || saved.headerTextColor,
+        logoSide: current.logoSide ?? saved.logoSide,
+      };
+    });
+  }, [venue.menuSettings]);
 
   const dirty = useMemo(
     () => JSON.stringify(settings) !== JSON.stringify({ ...defaultMenuSettings, ...venue.menuSettings }),
