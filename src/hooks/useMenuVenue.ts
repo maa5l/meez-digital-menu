@@ -227,8 +227,8 @@ export function useMenuVenue(
     };
     document.addEventListener("visibilitychange", onVisible);
 
-    // Soft refresh من التطبيق = إجبار سحب الختم/البيانات (لا تعتمد على كاش قديم)
-    const onKioskReset = () => void reloadFull(true);
+    // Soft refresh: سحب بالختم فقط (force=false). force=true يفرّغ الكاش ويعيد السحب الكامل بلا داعٍ.
+    const onKioskReset = () => void reloadFull(false);
     window.addEventListener(MENU_KIOSK_RESET_EVENT, onKioskReset);
 
     const pollMs =
