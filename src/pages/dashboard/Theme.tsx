@@ -530,7 +530,7 @@ function HeaderSection({
           onUpload={onHeaderImageUpload}
           onClear={
             header.headerImage
-              ? () => onPatch({ headerImage: undefined, headerImageAspectRatio: undefined })
+              ? () => onPatch({ headerImage: "", headerImageAspectRatio: undefined })
               : undefined
           }
         />
@@ -543,7 +543,7 @@ function HeaderSection({
           previewUrl={header.logoImage}
           aspectClass="aspect-[2/1] max-h-24 object-contain bg-muted/30"
           onUpload={onLogoUpload}
-          onClear={header.logoImage ? () => onPatch({ logoImage: undefined }) : undefined}
+          onClear={header.logoImage ? () => onPatch({ logoImage: "" }) : undefined}
         />
         <div className="mt-3">
           <p className="mb-2 text-xs font-bold text-muted-foreground">موضع الشعار — ثابت ولا يتغير مع اللغة</p>

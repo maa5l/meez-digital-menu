@@ -36,7 +36,9 @@ export function clearThemePreviewDraft(): void {
 }
 
 function keepVenueTheme<T>(current: T | undefined, incoming: T | undefined): T | undefined {
-  if (incoming == null || incoming === "") return current;
+  // المفتاح غير موجود في المسودة → أبقِ الحالي. سلسلة فارغة = حذف صريح.
+  if (incoming === undefined) return current;
+  if (incoming === null || incoming === "") return undefined;
   return incoming;
 }
 

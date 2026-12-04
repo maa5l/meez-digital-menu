@@ -56,13 +56,18 @@ export function useThemeEditor() {
 
     () => debounce((next: MenuSettings) => {
       const saved = venue.menuSettings;
+      // احذف الشعار/البانر بقيمة فارغة صراحة — لا تُرجع من المحفوظ أثناء المسودة
+      const pickImage = (value: string | undefined, fallback: string | undefined) =>
+        value === "" ? "" : value?.trim() ? value : fallback;
+      const pickText = (value: string | undefined, fallback: string | undefined) =>
+        value === "" ? "" : value?.trim() ? value : fallback;
       setThemePreviewDraft({
         ...next,
-        logoImage: next.logoImage || saved.logoImage,
-        headerImage: next.headerImage || saved.headerImage,
-        featuredImage: next.featuredImage || saved.featuredImage,
-        headerBgColor: next.headerBgColor || saved.headerBgColor,
-        headerTextColor: next.headerTextColor || saved.headerTextColor,
+        logoImage: pickImage(next.logoImage, saved.logoImage),
+        headerImage: pickImage(next.headerImage, saved.headerImage),
+        featuredImage: pickImage(next.featuredImage, saved.featuredImage),
+        headerBgColor: pickText(next.headerBgColor, saved.headerBgColor),
+        headerTextColor: pickText(next.headerTextColor, saved.headerTextColor),
         logoSide: next.logoSide ?? saved.logoSide,
         productsColors: next.productsColors ?? saved.productsColors,
         cropsColors: next.cropsColors ?? saved.cropsColors,
@@ -85,9 +90,16 @@ export function useThemeEditor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- hydrate once when loading completes
   }, [venueLoading]);
 
+  const dirty = useMemo(
+    () => JSON.stringify(settings) !== JSON.stringify({ ...defaultMenuSettings, ...venue.menuSettings }),
+    [settings, venue.menuSettings],
+  );
+
   // إذا وصلت نسخة السحابة وفيها الشعار أو لون الهيدر، كمّل النموذج بدون مسح التعديل الحالي
   useEffect(() => {
     if (!hydratedRef.current) return;
+    // أثناء التعديل (مثل حذف الشعار عمدًا) لا تُرجع القيم من المحفوظ
+    if (dirty) return;
     const saved = venue.menuSettings;
     setSettings((current) => {
       const missingLogo = !current.logoImage?.trim() && Boolean(saved.logoImage?.trim());
@@ -105,12 +117,7 @@ export function useThemeEditor() {
         logoSide: current.logoSide ?? saved.logoSide,
       };
     });
-  }, [venue.menuSettings]);
-
-  const dirty = useMemo(
-    () => JSON.stringify(settings) !== JSON.stringify({ ...defaultMenuSettings, ...venue.menuSettings }),
-    [settings, venue.menuSettings],
-  );
+  }, [venue.menuSettings, dirty]);
 
   // مسودة المعاينة — فقط عند وجود تعديلات غير محفوظة
   useEffect(() => {

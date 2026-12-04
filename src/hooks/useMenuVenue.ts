@@ -251,11 +251,27 @@ export function useMenuVenue(
             menuSettings: {
               ...current.menuSettings,
               ...incoming,
-              logoImage: incoming.logoImage || current.menuSettings.logoImage,
-              headerImage: incoming.headerImage || current.menuSettings.headerImage,
-              featuredImage: incoming.featuredImage || current.menuSettings.featuredImage,
-              headerBgColor: incoming.headerBgColor || current.menuSettings.headerBgColor,
-              headerTextColor: incoming.headerTextColor || current.menuSettings.headerTextColor,
+              // سلسلة فارغة = حذف صريح؛ undefined فقط يُبقي الحالي
+              logoImage:
+                incoming.logoImage === ""
+                  ? undefined
+                  : incoming.logoImage || current.menuSettings.logoImage,
+              headerImage:
+                incoming.headerImage === ""
+                  ? undefined
+                  : incoming.headerImage || current.menuSettings.headerImage,
+              featuredImage:
+                incoming.featuredImage === ""
+                  ? undefined
+                  : incoming.featuredImage || current.menuSettings.featuredImage,
+              headerBgColor:
+                incoming.headerBgColor === ""
+                  ? undefined
+                  : incoming.headerBgColor || current.menuSettings.headerBgColor,
+              headerTextColor:
+                incoming.headerTextColor === ""
+                  ? undefined
+                  : incoming.headerTextColor || current.menuSettings.headerTextColor,
               logoSide: incoming.logoSide || current.menuSettings.logoSide,
             },
           }),
@@ -277,8 +293,9 @@ export function useMenuVenue(
     };
     document.addEventListener("visibilitychange", onVisible);
 
-    // Soft refresh من التطبيق = إجبار سحب الختم/البيانات (لا تعتمد على كاش قديم)
-    const onKioskReset = () => void reloadFull(true);
+    // Soft refresh من التطبيق (دوري وعند العودة للواجهة) = فحص الختم، وسحب المنيو كاملاً فقط إذا تغيّر.
+    // لا تستخدم reloadFull(true) هنا: السحب القسري محصور بعودة الاتصال وإعادة المحاولة.
+    const onKioskReset = () => void reloadFull(false);
     window.addEventListener(MENU_KIOSK_RESET_EVENT, onKioskReset);
 
     const pollMs =
