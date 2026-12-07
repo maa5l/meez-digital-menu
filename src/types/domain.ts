@@ -92,7 +92,7 @@ export type MenuHeaderCustomization = {
   logoImage?: string;
   /**
    * موضع الشعار على الشاشة (يسار/يمين) — ثابت ولا يتأثر بتبديل اللغة.
-   * افتراضي: right
+   * افتراضي: left
    */
   logoSide?: "left" | "right";
   calorieTextColor?: string;

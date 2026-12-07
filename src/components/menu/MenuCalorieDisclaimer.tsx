@@ -103,7 +103,7 @@ const MenuCalorieDisclaimer = ({
   const cards = (
     <ul
       className={cn(
-        board ? "flex flex-nowrap gap-3" : "flex w-full flex-wrap justify-center",
+        board ? "ml-auto flex w-max max-w-full flex-nowrap justify-end gap-3" : "flex w-full flex-wrap justify-center",
         !board && (compact ? "gap-0.5" : "max-w-xs gap-1"),
         !compact && (onRight ? "ml-auto" : "mr-auto"),
         menuChromeMotion,
@@ -118,12 +118,12 @@ const MenuCalorieDisclaimer = ({
           className={cn(
             "shrink-0 bg-[rgba(70,25,5,0.24)]",
             board
-              ? "min-w-[clamp(112px,11.87vw,178px)] rounded-[clamp(16px,1.6vw,24px)] px-[clamp(12px,1.47vw,22px)] py-[clamp(8px,0.93vw,14px)]"
+              ? "w-[clamp(108px,12vw,168px)] shrink rounded-[clamp(16px,1.6vw,24px)] px-[clamp(10px,1.1vw,16px)] py-[clamp(8px,0.93vw,14px)]"
               : "rounded-lg",
             !board && (compact ? "w-[4.55rem] px-1 py-0.5" : "w-full px-2.5 py-1.5"),
           )}
         >
-          <div className="flex items-center gap-0.5">
+          <div className={cn("flex items-center gap-1", board && "justify-end")}>
             <Icon
               className={board ? "h-[18px] w-[18px] shrink-0" : compact ? "h-2.5 w-2.5 shrink-0" : "h-4 w-4 shrink-0"}
               strokeWidth={board ? 1.6 : 2.25}
@@ -133,9 +133,9 @@ const MenuCalorieDisclaimer = ({
             <span
               className={cn(
                 "whitespace-nowrap font-medium leading-none",
-                board ? "text-[clamp(13px,1.2vw,18px)]" : compact ? "text-[7px]" : "text-[11px]",
+                !board && (compact ? "text-[7px]" : "text-[11px]"),
               )}
-              style={{ color: textColor }}
+              style={{ color: textColor, fontSize: board ? "clamp(12px, 1.05vw, 16px)" : undefined }}
             >
               {label}
             </span>
@@ -143,22 +143,22 @@ const MenuCalorieDisclaimer = ({
           <div
             dir="ltr"
             className={cn(
-              "font-extrabold leading-none tracking-tight",
-              board ? "mt-1 text-[clamp(22px,2.27vw,34px)]" : "mt-0.5",
-              lang === "ar" ? "text-right" : "text-left",
+              "font-black leading-none tracking-tight",
+              board ? "mt-1 text-right" : "mt-0.5",
+              !board && (lang === "ar" ? "text-right" : "text-left"),
               !board && (compact ? "text-[10px]" : "text-sm"),
             )}
-            style={{ color: textColor }}
+            style={{ color: textColor, fontSize: board ? "clamp(22px, 2.2vw, 32px)" : undefined }}
           >
             {value}
           </div>
           <div
             className={cn(
-              "whitespace-nowrap font-normal leading-none",
-              board ? "mt-1 text-[clamp(12px,1vw,15px)]" : "mt-0.5 opacity-80",
+              "whitespace-nowrap font-medium leading-none",
+              board ? "mt-1 text-right" : "mt-0.5 opacity-80",
               !board && (compact ? "text-[6px]" : "text-[10px]"),
             )}
-            style={{ color: textColor }}
+            style={{ color: textColor, fontSize: board ? "clamp(12px, 1.05vw, 16px)" : undefined }}
           >
             {unit}
           </div>

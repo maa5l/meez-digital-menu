@@ -247,6 +247,7 @@ function ThemeSectionContent({
           description="البانر والشعار أعلى منيو المنتجات"
           header={productsHeader}
           textColorFallback={productsColors.textColor}
+          bgColorFallback={productsColors.bgColor}
           onPatch={editor.patchProductsHeader}
           onLogoUpload={editor.onUploadProductsImage("logoImage")}
           onHeaderImageUpload={editor.onUploadProductsImage("headerImage")}
@@ -331,6 +332,7 @@ function ThemeSectionContent({
           description="بانر وشعار منيو محاصيل البن"
           header={cropsHeader}
           textColorFallback={cropsColors.textColor}
+          bgColorFallback={cropsColors.bgColor}
           onPatch={editor.patchCropsHeader}
           onLogoUpload={editor.onUploadCropsImage("logoImage")}
           onHeaderImageUpload={editor.onUploadCropsImage("headerImage")}
@@ -470,6 +472,7 @@ function HeaderSection({
   description,
   header,
   textColorFallback,
+  bgColorFallback,
   onPatch,
   onLogoUpload,
   onHeaderImageUpload,
@@ -478,6 +481,7 @@ function HeaderSection({
   description: string;
   header: ReturnType<typeof getProductsHeaderCustomization>;
   textColorFallback: string;
+  bgColorFallback: string;
   onPatch: (patch: Partial<typeof header>) => void;
   onLogoUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onHeaderImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -521,14 +525,14 @@ function HeaderSection({
           <p className="mb-2 text-xs font-bold text-muted-foreground">موضع الشعار — ثابت ولا يتغير مع اللغة</p>
           <div className="flex flex-wrap gap-2">
             <ToggleChip
-              label="يمين"
-              checked={(header.logoSide ?? "right") === "right"}
-              onChange={() => onPatch({ logoSide: "right" })}
+              label="يسار"
+              checked={(header.logoSide ?? "left") === "left"}
+              onChange={() => onPatch({ logoSide: "left" })}
             />
             <ToggleChip
-              label="يسار"
-              checked={header.logoSide === "left"}
-              onChange={() => onPatch({ logoSide: "left" })}
+              label="يمين"
+              checked={header.logoSide === "right"}
+              onChange={() => onPatch({ logoSide: "right" })}
             />
           </div>
         </div>
@@ -561,7 +565,7 @@ function HeaderSection({
         <div className="grid gap-3 sm:grid-cols-2">
           <ColorPickerField
             label="خلفية الهيدر"
-            value={header.headerBgColor || `${textColorFallback}18`}
+            value={header.headerBgColor || bgColorFallback}
             onChange={(v) => onPatch({ headerBgColor: v })}
           />
           <ColorPickerField
