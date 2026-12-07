@@ -795,9 +795,11 @@ export async function syncVenueForDeviceIfStale(
     const remoteUpdatedAt = await fetchVenueUpdatedAtForDevice(code, force);
     const cacheKey = deviceRemoteUpdatedKey(code);
     const remembered = getRememberedRemoteUpdatedAt(cacheKey);
-    // لا تتخطّ المزامنة إن كان كاش الجهاز فارغاً رغم تطابق الختم
+    // لا تتخطّ المزامنة إن كان كاش الجهاز فارغاً/تالفًا رغم تطابق الختم
+    const snapshot = getLocalJson<{ venue?: VenueData } | null>(`${DEVICE_VENUE_PREFIX}${code}`, null);
     if (
       !force &&
+      snapshot?.venue?.version === 1 &&
       remoteUpdatedAt &&
       remembered === remoteUpdatedAt &&
       !isVenueEffectivelyEmpty(local)
@@ -810,13 +812,14 @@ export async function syncVenueForDeviceIfStale(
       const normalized = compactVenueForLocalStorage(normalizeVenue(remote));
       const ownerId = getDeviceOwnerUserId(code);
       // لا تكتب منيو الجهاز فوق meez:venue:{owner} — كانت تسبب وميض منيو ثانية/تلوث كاش المالك
-      setLocalJson(`${DEVICE_VENUE_PREFIX}${code}`, {
+      const saved = setLocalJson(`${DEVICE_VENUE_PREFIX}${code}`, {
         ...(ownerId ? { ownerUserId: ownerId } : {}),
         venue: normalized,
         syncedAt: new Date().toISOString(),
         remoteUpdatedAt: remoteUpdatedAt ?? undefined,
       });
-      rememberRemoteUpdatedAt(cacheKey, remoteUpdatedAt);
+      // لا تحفظ الختم إذا فشل حفظ المنيو محليًا، وإلا تبقى الشاشة على نسخة قديمة
+      if (saved) rememberRemoteUpdatedAt(cacheKey, remoteUpdatedAt);
       const changed = Boolean(remoteUpdatedAt && remoteUpdatedAt !== remembered);
       return { venue: normalized, changed: force || changed };
     }
