@@ -371,6 +371,10 @@ async function persistVenueToCloud(userId: string, payload: VenueData): Promise<
         message,
       });
       // busy/timeout: أعد للطابور بدل إعادة ضرب القفل فوراً
+      if (message === "too_large") {
+        dispatchCloudSaveFailed(userId, message);
+        return;
+      }
       if (isTransientCloudSaveError(message)) {
         let retryPayload = takePendingVenue(userId, current);
         // stale: ارفع updatedAt ثم أعد المحاولة حتى تُكتب المنتجات فعلاً
