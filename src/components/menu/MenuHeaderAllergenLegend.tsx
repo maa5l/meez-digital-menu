@@ -79,10 +79,10 @@ const MenuHeaderAllergenLegend = ({
             key={id}
             role="listitem"
             title={label}
-            className="flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px]"
+            className="flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] overflow-hidden px-0.5"
           >
             <Icon className="h-6 w-6 shrink-0" strokeWidth={1.6} aria-hidden />
-            <span className="whitespace-nowrap text-center text-[clamp(10px,1vw,15px)] font-medium leading-none">
+            <span className="w-full truncate text-center text-[clamp(9px,0.9vw,15px)] font-medium leading-none">
               {label}
             </span>
           </span>

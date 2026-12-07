@@ -58,7 +58,7 @@ const MenuHeaderChromeRow = ({
   layout = "inline",
 }: Props) => {
   /** موضع ثابت على الشاشة — لا يتأثر بتبديل اللغة */
-  const logoOnRight = (customization.logoSide ?? "right") === "right";
+  const logoOnRight = (customization.logoSide ?? "left") === "right";
   const calories = (
     <MenuCalorieDisclaimer
       lang={lang}
@@ -97,7 +97,13 @@ const MenuHeaderChromeRow = ({
   ) : null;
 
   const calorieSlot = (
-    <div className={cn("shrink-0", layout === "inline" && "w-[9.4rem] lg:w-[14.2rem]")}>{calories}</div>
+    <div
+      className={cn(
+        layout === "board" ? "flex min-w-0 flex-1 justify-end" : "w-[9.4rem] shrink-0 lg:w-[14.2rem]",
+      )}
+    >
+      {calories}
+    </div>
   );
 
   if (layout === "board") {
