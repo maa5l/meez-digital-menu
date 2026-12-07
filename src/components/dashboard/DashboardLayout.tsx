@@ -86,9 +86,11 @@ const DashboardLayout = ({
       const detail = (event as CustomEvent<{ reason?: string; scope?: string }>).detail;
       const cloud = detail?.scope === "cloud";
       toast.error(
-        cloud
-          ? "تعذّر رفع التعديلات للحساب — تحقق من الاتصال وأعد المحاولة"
-          : "تعذّر حفظ التعديلات محلياً",
+        !cloud
+          ? "تعذّر حفظ التعديلات محلياً"
+          : detail?.reason === "too_large"
+            ? "حجم المنيو تجاوز 8 ميغابايت. احذف صوراً أو صغّرها ثم أعد الحفظ"
+            : "تعذّر رفع التعديلات للحساب — تحقق من الاتصال وأعد المحاولة",
       );
     };
     const onHide = () => flushPendingCloudVenueSaves();
