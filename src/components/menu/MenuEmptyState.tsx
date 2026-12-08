@@ -14,7 +14,7 @@ import {
   isCropsLangToggleEnabled,
   isProductsLangToggleEnabled,
 } from "@/lib/menu-header-settings";
-import { getCropsPalette, getProductsPalette } from "@/lib/menu-palette";
+import { getMenuScreenPalette } from "@/lib/menu-palette";
 
 type Props = {
   settings: MenuSettings;
@@ -24,7 +24,7 @@ type Props = {
 const MenuEmptyState = ({ settings, type }: Props) => {
   const { lang, toggleLang } = useMenuLang();
   const isCrops = type === "crops";
-  const palette = isCrops ? getCropsPalette(settings) : getProductsPalette(settings);
+  const palette = getMenuScreenPalette(settings, isCrops ? "crops" : "products");
   const headerCustomization = isCrops
     ? getCropsHeaderCustomization(settings)
     : getProductsHeaderCustomization(settings);

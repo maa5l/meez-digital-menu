@@ -9,7 +9,7 @@ import { useMenuKioskSync } from "@/hooks/useMenuKioskSync";
 import { getMenuUi } from "@/lib/menu-i18n";
 import { getProductsHeaderCustomization, isProductsLangToggleEnabled } from "@/lib/menu-header-settings";
 import { menuContentEnter } from "@/lib/menu-header";
-import { getProductsPalette, palettePageStyle } from "@/lib/menu-palette";
+import { getMenuScreenPalette, getProductsPalette, palettePageStyle } from "@/lib/menu-palette";
 import { emptyCategoryNotice } from "@/lib/user-facing-errors";
 import { UserErrorPanel } from "@/components/UserErrorPanel";
 import { cn } from "@/lib/utils";
@@ -103,7 +103,7 @@ const TemplateProductsDetail = ({ settings, categories, products }: Props) => {
   }, [selected?.id]);
 
   const palette = getProductsPalette(settings);
-  const bgStyle = palettePageStyle(palette);
+  const bgStyle = palettePageStyle(getMenuScreenPalette(settings, "products"));
   const cardBg = palette.cardColor || "#d4d4d4";
   const showLangInCompactBar = hideHeader && showLang && categories.length === 0;
   const hasSubheader = categories.length > 0 || (showLang && !showLangInCompactBar);

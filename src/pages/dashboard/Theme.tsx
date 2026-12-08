@@ -522,17 +522,17 @@ function HeaderSection({
           onClear={header.logoImage ? () => onPatch({ logoImage: undefined }) : undefined}
         />
         <div className="mt-3">
-          <p className="mb-2 text-xs font-bold text-muted-foreground">موضع الشعار — ثابت ولا يتغير مع اللغة</p>
+          <p className="mb-2 text-xs font-bold text-muted-foreground">موضع الشعار في العربية — ينعكس تلقائيًا في الإنجليزية</p>
           <div className="flex flex-wrap gap-2">
-            <ToggleChip
-              label="يسار"
-              checked={(header.logoSide ?? "left") === "left"}
-              onChange={() => onPatch({ logoSide: "left" })}
-            />
             <ToggleChip
               label="يمين"
               checked={header.logoSide === "right"}
               onChange={() => onPatch({ logoSide: "right" })}
+            />
+            <ToggleChip
+              label="يسار"
+              checked={header.logoSide !== "right"}
+              onChange={() => onPatch({ logoSide: "left" })}
             />
           </div>
         </div>

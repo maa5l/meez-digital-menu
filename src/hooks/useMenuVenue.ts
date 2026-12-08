@@ -41,6 +41,7 @@ export function useMenuVenue(
   deviceCode: string | null,
   isPreview: boolean,
   ready: boolean,
+  fixture?: VenueData | null,
 ): MenuVenueResult {
   const load = useCallback(() => {
     if (!ready) return createEmptyVenueData();
@@ -188,12 +189,21 @@ export function useMenuVenue(
   );
 
   useEffect(() => {
+    if (fixture) {
+      setVenue(fixture);
+      setIsCatalogResolved(true);
+      catalogResolvedRef.current = true;
+      setIsSyncing(false);
+      setSyncNotice(null);
+      setSyncError(null);
+      return;
+    }
     setIsCatalogResolved(false);
     void reloadFull(false);
-  }, [reloadFull]);
+  }, [reloadFull, fixture]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || fixture) return;
 
     const applyPreviewDraft = () => {
       if (!isPreview || !mountedRef.current) return;
@@ -251,7 +261,7 @@ export function useMenuVenue(
       window.removeEventListener(MENU_KIOSK_RESET_EVENT, onKioskReset);
       if (pollId != null) window.clearInterval(pollId);
     };
-  }, [ready, reloadDebounced, reloadThrottled, reloadFull, isPreview, deviceCode]);
+  }, [ready, reloadDebounced, reloadThrottled, reloadFull, isPreview, deviceCode, fixture]);
 
   return {
     ...venue,

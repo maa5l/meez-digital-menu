@@ -1,7 +1,7 @@
 import MenuHeaderChromeRow from "@/components/menu/MenuHeaderChromeRow";
 import MenuLangToggle from "@/components/menu/MenuLangToggle";
 import { useMenuLayoutMetrics } from "@/hooks/useMenuLayoutMetrics";
-import { menuChromeMotion } from "@/lib/menu-header";
+import { compactCalorieBarHeightPx, menuChromeMotion } from "@/lib/menu-header";
 import type { MenuHeaderCustomization } from "@/types/domain";
 import type { MenuLang } from "@/lib/product-i18n";
 import { cn } from "@/lib/utils";
@@ -32,7 +32,7 @@ const MenuFixedCalorieBar = ({
 }: Props) => {
   const layout = useMenuLayoutMetrics();
   const langOnly = variant === "lang-only";
-  const barHeight = langOnly ? layout.langBarHeight : layout.compactTopHeight;
+  const barHeight = langOnly ? layout.langBarHeight : compactCalorieBarHeightPx(layout.viewportWidth);
 
   return (
   <div

@@ -91,8 +91,8 @@ export type MenuHeaderCustomization = {
   headerTextColor?: string;
   logoImage?: string;
   /**
-   * موضع الشعار على الشاشة (يسار/يمين) — ثابت ولا يتأثر بتبديل اللغة.
-   * افتراضي: left
+   * موضع الشعار في العربية. الإنجليزية تعكسه.
+   * افتراضي: left (السعرات على اليمين).
    */
   logoSide?: "left" | "right";
   calorieTextColor?: string;

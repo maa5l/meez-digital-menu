@@ -3,6 +3,19 @@ import { HEX_COLOR_PATTERN } from "@/config/app";
 
 const hexColor = z.string().regex(HEX_COLOR_PATTERN, "لون غير صالح");
 
+/** "" و null تعنيان «أظهر الكل». [] وحدها تخفي الشريط. */
+const headerAllergensSchema = z.preprocess((value) => {
+  if (value == null) return undefined;
+  if (typeof value === "string") {
+    if (!value.trim()) return undefined;
+    return value
+      .split(/[,|;\n]+/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+  }
+  return value;
+}, z.array(z.string().max(32)).max(20).optional());
+
 const menuPaletteSchema = z.object({
   bgColor: hexColor,
   textColor: hexColor,
@@ -22,7 +35,7 @@ const menuHeaderCustomizationSchema = z.object({
   headerImage: z.string().max(2_000_000).optional(),
   headerImageAspectRatio: z.number().positive().finite().optional(),
   calorieTextColor: hexColor.optional(),
-  headerAllergens: z.array(z.string().max(32)).max(20).optional(),
+  headerAllergens: headerAllergensSchema,
   headerAllergenColor: hexColor.optional(),
   showLanguageToggle: z.boolean().optional(),
   autoHideHeaderOnScroll: z.boolean().optional(),
@@ -58,7 +71,7 @@ export const menuSettingsSchema = z.object({
   burnBarTextEn: z.string().max(80).optional(),
   showLanguageToggle: z.boolean().optional(),
   calorieTextColor: hexColor.optional(),
-  headerAllergens: z.array(z.string().max(32)).max(20).optional(),
+  headerAllergens: headerAllergensSchema,
   headerAllergenColor: hexColor.optional(),
   autoHideHeaderOnScroll: z.boolean().optional(),
   hideHeader: z.boolean().optional(),

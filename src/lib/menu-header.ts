@@ -19,19 +19,83 @@ type HeaderHeightInput = Pick<
 export function getBoardHeaderMetrics(viewportWidth: number) {
   const width = Math.max(320, viewportWidth);
   return {
-    paddingTop: Math.round(Math.min(40, Math.max(16, width * 0.0267))),
-    paddingBottom: Math.round(Math.min(30, Math.max(16, width * 0.02))),
+    paddingTop: Math.round(Math.min(20, Math.max(12, width * 0.014))),
+    paddingBottom: Math.round(Math.min(14, Math.max(10, width * 0.01))),
     paddingInline: Math.round(Math.min(64, Math.max(20, width * 0.0427))),
     logoPx: Math.round(Math.min(96, Math.max(64, width * 0.064))),
     rowPx: Math.round(Math.min(100, Math.max(78, width * 0.067))),
   };
 }
 
+const BOARD_ROW_GAP_PX = 12;
+const BOARD_ALLERGEN_STRIP_PX = 54;
+/** مقاس البطاقة عند عرض 1500، ويُصغَّر بنسبة العرض نفسه على الشاشات الأضيق */
+const BOARD_CALORIE_REF_WIDTH = 1500;
+const BOARD_CALORIE_BASE = {
+  width: 220,
+  py: 6,
+  px: 12,
+  label: 16,
+  detail: 12,
+  gap: 6,
+  stack: 3,
+  radius: 14,
+} as const;
+
+/** شريط السعرات المضغوط: ثلاث بطاقات ثابتة المقاس وفواصلها وحشوة الشريط */
+const COMPACT_CALORIE_CARD_PX = 34;
+const COMPACT_CALORIE_GAP_PX = 2;
+const COMPACT_CALORIE_BAR_PAD_PX = 16;
+
+export function boardCalorieScale(viewportWidth: number): number {
+  return Math.min(1, Math.max(320, viewportWidth) / BOARD_CALORIE_REF_WIDTH);
+}
+
+/** مقاسات بطاقة السعرات في اللوحة — نفس النسبة لكل الأبعاد */
+export function boardCalorieMetrics(viewportWidth: number) {
+  const scale = boardCalorieScale(viewportWidth);
+  const py = BOARD_CALORIE_BASE.py * scale;
+  const label = BOARD_CALORIE_BASE.label * scale;
+  const detail = BOARD_CALORIE_BASE.detail * scale;
+  const gap = BOARD_CALORIE_BASE.gap * scale;
+  const stack = BOARD_CALORIE_BASE.stack * scale;
+  const card = py * 2 + label + stack + detail;
+  return {
+    scale,
+    py,
+    px: BOARD_CALORIE_BASE.px * scale,
+    label,
+    detail,
+    gap,
+    stack,
+    radius: BOARD_CALORIE_BASE.radius * scale,
+    width: BOARD_CALORIE_BASE.width * scale,
+    card,
+    column: card * 3 + gap * 2,
+  };
+}
+
+/** ارتفاع صف الشعار والسعرات: لا يقل عن عمود البطاقات الثلاث وفواصلها */
+export function boardCalorieRowHeightPx(viewportWidth: number): number {
+  const logo = getBoardHeaderMetrics(viewportWidth).logoPx;
+  return Math.max(logo, boardCalorieMetrics(viewportWidth).column);
+}
+
+/** ارتفاع شريط السعرات الثابت عند إخفاء البانر حتى لا تُقص البطاقات المكدسة */
+export function compactCalorieBarHeightPx(viewportWidth?: number): number {
+  const column = COMPACT_CALORIE_CARD_PX * 3 + COMPACT_CALORIE_GAP_PX * 2;
+  const compact =
+    viewportWidth == null
+      ? DEFAULT_MENU_LAYOUT_METRICS.compactTopHeight
+      : getMenuLayoutMetrics(viewportWidth).compactTopHeight;
+  return Math.max(compact, column + COMPACT_CALORIE_BAR_PAD_PX + 1);
+}
+
 function boardChromeMinPx(viewportWidth: number, hasAllergens: boolean): number {
   const metrics = getBoardHeaderMetrics(viewportWidth);
-  const strip = hasAllergens ? 32 + 64 : 0;
-  const row = Math.max(metrics.rowPx, 112);
-  return metrics.paddingTop + row + strip + metrics.paddingBottom;
+  const row = boardCalorieRowHeightPx(viewportWidth);
+  const strip = hasAllergens ? BOARD_ROW_GAP_PX + BOARD_ALLERGEN_STRIP_PX : 0;
+  return Math.ceil(metrics.paddingTop + row + strip + metrics.paddingBottom);
 }
 
 const HEADER_HEIGHT_MIN_PX = 72;
@@ -113,7 +177,7 @@ export function getHiddenHeaderTopHeight(
   _showLangInCompactBar: boolean,
   metrics: MenuLayoutMetrics = DEFAULT_MENU_LAYOUT_METRICS,
 ): number {
-  return metrics.compactTopHeight;
+  return compactCalorieBarHeightPx(metrics.viewportWidth);
 }
 
 /** مساحة أعلى منطقة التمرير — تتقلص عند إخفاء الهيدر مع الإبقاء على شريط التصنيفات */
@@ -155,7 +219,7 @@ export const menuChromeMotion =
 export const menuContentEnter =
   "animate-in fade-in slide-in-from-bottom-2 duration-300 fill-mode-both motion-reduce:animate-none";
 
-/** محاذاة إفصاح السعرات — الجهة المقابلة للشعار، ثابتة مع اللغة */
+/** محاذاة إفصاح السعرات — الجهة المقابلة لموضع الشعار بعد عكس اللغة */
 export function menuCalorieAlignClass(side: "left" | "right"): string {
   return side === "right" ? "items-end" : "items-start";
 }

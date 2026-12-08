@@ -6,7 +6,7 @@ import { MenuCropsTopChrome } from "@/components/menu/MenuCropsTopChrome";
 import { useMenuLang } from "@/context/MenuLangContext";
 import { useMenuKioskSync } from "@/hooks/useMenuKioskSync";
 import { getCropsHeaderCustomization, isCropsLangToggleEnabled } from "@/lib/menu-header-settings";
-import { getCropsPalette, palettePageStyle } from "@/lib/menu-palette";
+import { getCropsPalette, getMenuScreenPalette, palettePageStyle } from "@/lib/menu-palette";
 import { menuContentEnter } from "@/lib/menu-header";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +58,7 @@ const CropsTemplateMolo = ({ settings, crops }: { settings: MenuSettings; crops:
     : crops;
 
   const palette = getCropsPalette(settings);
-  const bgStyle = palettePageStyle(palette);
+  const bgStyle = palettePageStyle(getMenuScreenPalette(settings, "crops"));
   const cardWidth = cardHeight > 0 ? Math.round(cardHeight * CROP_CARD_ASPECT) : undefined;
 
   useMenuKioskSync(true);

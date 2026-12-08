@@ -10,6 +10,7 @@ import { MenuErrorBoundary } from "@/components/menu/MenuErrorBoundary";
 import { MenuSyncBanner } from "@/components/menu/MenuSyncBanner";
 import { KioskSubscriptionBlocked } from "@/components/subscription/KioskSubscriptionBlocked";
 import { useMenuVenue, type MenuVenueResult } from "@/hooks/useMenuVenue";
+import { HEADER_LAYOUT_FIXTURE } from "@/lib/header-layout-fixture";
 import { useOrderedCatalog } from "@/hooks/useOrderedCatalog";
 import { getDeviceMenuType, getDeviceMenuTypeAsync, setDeviceMenuType as persistDeviceMenuType } from "@/lib/venue-store";
 import { normalizeMenuCatalogType, resolveMenuDisplayType } from "@/lib/menu-display-type";
@@ -29,7 +30,7 @@ import { normalizeDeviceCodeParam } from "@/lib/device-pairing";
 import { ROUTES } from "@/config/app";
 import { useMenuLang, MenuLangProvider } from "@/context/MenuLangContext";
 import { getMenuUi } from "@/lib/menu-i18n";
-import { getCropsPalette, getProductsPalette, palettePageStyle } from "@/lib/menu-palette";
+import { getMenuScreenPalette, palettePageStyle, type MenuPalette } from "@/lib/menu-palette";
 import { isKioskMode } from "@/lib/kiosk-mode";
 import { postKioskReady } from "@/lib/kiosk-bridge";
 import { throttle } from "@/lib/throttle";
@@ -42,6 +43,7 @@ const MenuDisplay = () => {
   const typeParam = params.get("type");
   const tplOverride = params.get("tpl");
   const wantsPreview = params.get("preview") === "1" || !!tplOverride;
+  const localFixture = params.get("fixture") === "header" ? HEADER_LAYOUT_FIXTURE : null;
   const codeFromParam = normalizeDeviceCodeParam(params.get("code"));
   const kioskMode = isKioskMode(params);
 
@@ -53,7 +55,7 @@ const MenuDisplay = () => {
     return getPendingDeviceCode() ?? "";
   });
 
-  const isPreview = wantsPreview;
+  const isPreview = wantsPreview || localFixture != null;
 
   const [gate, setGate] = useState<KioskGateResult>({
     allowed: false,
@@ -188,6 +190,7 @@ const MenuDisplay = () => {
     isPreview ? null : venueReady ? code : null,
     isPreview,
     venueReady,
+    localFixture,
   );
 
   if (!isPreview && !code) {
@@ -240,7 +243,7 @@ const MenuDisplay = () => {
 
   const productsEmpty = venue.products.length === 0;
   const cropsEmpty = venue.crops.length === 0;
-  const pagePalette = type === "crops" ? getCropsPalette(settings) : getProductsPalette(settings);
+  const pagePalette = getMenuScreenPalette(settings, type);
 
   const showGraceBanner =
     !isPreview &&
@@ -272,7 +275,7 @@ type MenuDisplayShellProps = {
   cropsTpl: string | undefined;
   productsEmpty: boolean;
   cropsEmpty: boolean;
-  pagePalette: ReturnType<typeof getProductsPalette>;
+  pagePalette: MenuPalette;
   showGraceBanner: boolean;
   venue: MenuVenueResult;
   kioskMode: boolean;
@@ -318,6 +321,17 @@ const MenuDisplayShell = ({
       cancelAnimationFrame(id);
     };
   }, [kioskMode, venue.isCatalogResolved, catalogEmpty, type]);
+
+  useEffect(() => {
+    const previousBody = document.body.style.background;
+    const previousRoot = document.documentElement.style.background;
+    document.body.style.background = pagePalette.bgColor;
+    document.documentElement.style.background = pagePalette.bgColor;
+    return () => {
+      document.body.style.background = previousBody;
+      document.documentElement.style.background = previousRoot;
+    };
+  }, [pagePalette.bgColor]);
 
   return (
     <div

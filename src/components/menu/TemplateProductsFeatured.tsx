@@ -7,7 +7,7 @@ import ProductDetailModal from "@/components/menu/ProductDetailModal";
 import { useMenuLang } from "@/context/MenuLangContext";
 import { useProductTemplateScroll } from "@/hooks/useProductTemplateScroll";
 import { getProductsHeaderCustomization, isProductsLangToggleEnabled } from "@/lib/menu-header-settings";
-import { getProductsPalette, palettePageStyle } from "@/lib/menu-palette";
+import { getMenuScreenPalette, getProductsPalette, palettePageStyle } from "@/lib/menu-palette";
 import { menuContentEnter } from "@/lib/menu-header";
 import { emptyCategoryNotice } from "@/lib/user-facing-errors";
 import { UserErrorPanel } from "@/components/UserErrorPanel";
@@ -50,7 +50,7 @@ const TemplateProductsFeatured = ({ settings, categories, products }: Props) => 
         : products;
 
   const palette = getProductsPalette(settings);
-  const bgStyle = palettePageStyle(palette);
+  const bgStyle = palettePageStyle(getMenuScreenPalette(settings, "products"));
   const cardBg = palette.cardColor || "#d4d4d4";
 
   return (

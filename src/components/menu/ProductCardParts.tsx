@@ -957,7 +957,7 @@ export const ProductDetailCard = ({
         style={{ paddingInline: PRODUCT_CARD_PAD_X, paddingTop: PRODUCT_CARD_PAD_TOP }}
       >
         <div
-          className="relative w-full overflow-hidden rounded-2xl bg-white"
+          className="relative w-full overflow-hidden rounded-2xl"
           style={{ aspectRatio: PRODUCT_IMAGE_ASPECT }}
         >
           <ProductImageBadge product={product} lang={lang} size="md" placement="inset" />

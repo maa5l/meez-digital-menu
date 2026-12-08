@@ -6,7 +6,7 @@ import { MenuCropsTopChrome } from "@/components/menu/MenuCropsTopChrome";
 import { useMenuLang } from "@/context/MenuLangContext";
 import { useMenuKioskSync } from "@/hooks/useMenuKioskSync";
 import { getCropsHeaderCustomization, isCropsLangToggleEnabled } from "@/lib/menu-header-settings";
-import { getCropsPalette, palettePageStyle } from "@/lib/menu-palette";
+import { getCropsPalette, getMenuScreenPalette, palettePageStyle } from "@/lib/menu-palette";
 import { menuContentEnter } from "@/lib/menu-header";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +26,7 @@ const CropsTemplatePureShelf = ({ settings, crops }: { settings: MenuSettings; c
   const initial = crops.find((c) => c.id === settings.featuredCropId) || crops[0]!;
   const [active, setActive] = useState<Crop>(initial);
   const palette = getCropsPalette(settings);
-  const pageBg = palettePageStyle(palette);
+  const pageBg = palettePageStyle(getMenuScreenPalette(settings, "crops"));
 
   useMenuKioskSync(true);
 

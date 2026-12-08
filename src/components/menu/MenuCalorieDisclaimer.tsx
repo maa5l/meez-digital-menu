@@ -1,7 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import { Baby, User, UserRound } from "lucide-react";
+import { useMenuLayoutMetrics } from "@/hooks/useMenuLayoutMetrics";
 import { cn } from "@/lib/utils";
-import { menuChromeMotion } from "@/lib/menu-header";
+import { boardCalorieMetrics, menuChromeMotion } from "@/lib/menu-header";
 
 type Props = {
   lang: "ar" | "en";
@@ -13,7 +14,7 @@ type Props = {
   embedded?: boolean;
   /** مدمج بالكامل مع خلفية الهيدر (لا فصل بصري) */
   merged?: boolean;
-  /** بطاقات اللوحة: صف واحد، أيقونة واسم ثم الرقم ثم الوحدة */
+  /** بطاقات اللوحة: عمود واحد، أيقونة واسم ثم الرقم ثم الوحدة */
   board?: boolean;
 };
 
@@ -99,68 +100,64 @@ const MenuCalorieDisclaimer = ({
   const L = copy[lang];
   const compact = embedded || merged;
   const onRight = align === "right";
+  const viewport = useMenuLayoutMetrics();
+  const box = board ? boardCalorieMetrics(viewport.viewportWidth) : null;
 
   const cards = (
     <ul
       className={cn(
-        board ? "ml-auto flex w-max max-w-full flex-nowrap justify-end gap-3" : "flex w-full flex-wrap justify-center",
-        !board && (compact ? "gap-0.5" : "max-w-xs gap-1"),
-        !compact && (onRight ? "ml-auto" : "mr-auto"),
+        "flex flex-col items-stretch",
+        box ? "w-max" : "w-full",
+        !box && (compact ? "w-[4.55rem] gap-0.5" : "max-w-xs gap-1"),
+        onRight ? "ml-auto" : "mr-auto",
         menuChromeMotion,
         className,
       )}
+      style={box ? { width: box.width, gap: box.gap } : undefined}
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
-      {L.cards.map(({ id, Icon, label, value, unit, detail }) => (
+      {L.cards.map(({ id, label, value, unit, detail }) => (
         <li
           key={id}
           aria-label={detail}
           className={cn(
-            "shrink-0 bg-[rgba(70,25,5,0.24)]",
-            board
-              ? "w-[clamp(108px,12vw,168px)] shrink rounded-[clamp(16px,1.6vw,24px)] px-[clamp(10px,1.1vw,16px)] py-[clamp(8px,0.93vw,14px)]"
-              : "rounded-lg",
-            !board && (compact ? "w-[4.55rem] px-1 py-0.5" : "w-full px-2.5 py-1.5"),
+            "w-full shrink-0 bg-[rgba(70,25,5,0.24)] leading-none",
+            !box && "rounded-lg",
+            !box && (compact ? "px-1 py-0.5" : "px-2.5 py-1.5"),
           )}
+          style={
+            box
+              ? {
+                  borderRadius: box.radius,
+                  padding: `${box.py}px ${box.px}px`,
+                }
+              : undefined
+          }
         >
-          <div className={cn("flex items-center gap-1", board && "justify-end")}>
-            <Icon
-              className={board ? "h-[18px] w-[18px] shrink-0" : compact ? "h-2.5 w-2.5 shrink-0" : "h-4 w-4 shrink-0"}
-              strokeWidth={board ? 1.6 : 2.25}
-              style={{ color: textColor }}
-              aria-hidden
-            />
-            <span
-              className={cn(
-                "whitespace-nowrap font-medium leading-none",
-                !board && (compact ? "text-[7px]" : "text-[11px]"),
-              )}
-              style={{ color: textColor, fontSize: board ? "clamp(12px, 1.05vw, 16px)" : undefined }}
-            >
-              {label}
-            </span>
+          <div
+            className={cn(
+              "whitespace-nowrap font-bold leading-none",
+              !box && (compact ? "text-[8px]" : "text-[13px]"),
+            )}
+            style={box ? { color: textColor, fontSize: box.label } : { color: textColor }}
+          >
+            {label}
           </div>
           <div
             dir="ltr"
             className={cn(
-              "font-black leading-none tracking-tight",
-              board ? "mt-1 text-right" : "mt-0.5",
-              !board && (lang === "ar" ? "text-right" : "text-left"),
-              !board && (compact ? "text-[10px]" : "text-sm"),
-            )}
-            style={{ color: textColor, fontSize: board ? "clamp(22px, 2.2vw, 32px)" : undefined }}
-          >
-            {value}
-          </div>
-          <div
-            className={cn(
               "whitespace-nowrap font-medium leading-none",
-              board ? "mt-1 text-right" : "mt-0.5 opacity-80",
-              !board && (compact ? "text-[6px]" : "text-[10px]"),
+              lang === "ar" ? "text-right" : "text-left",
+              !box && "mt-0.5",
+              !box && (compact ? "text-[6px]" : "text-[11px]"),
             )}
-            style={{ color: textColor, fontSize: board ? "clamp(12px, 1.05vw, 16px)" : undefined }}
+            style={
+              box
+                ? { color: textColor, fontSize: box.detail, marginTop: box.stack }
+                : { color: textColor }
+            }
           >
-            {unit}
+            {value} {unit}
           </div>
         </li>
       ))}
@@ -169,7 +166,7 @@ const MenuCalorieDisclaimer = ({
 
   if (merged) {
     return (
-      <div role="note" aria-label={L.title} className="w-full min-w-0">
+      <div role="note" aria-label={L.title} className="w-max max-w-full min-w-0">
         {cards}
       </div>
     );

@@ -56,15 +56,15 @@ export function getHeaderAllergenOptions(): AllergenOption[] {
 
 function coerceAllergenIdList(ids: unknown): string[] | null | undefined {
   if (ids == null) return ids as null | undefined;
-  if (Array.isArray(ids)) {
-    return ids.map((id) => String(id ?? "").trim()).filter(Boolean);
-  }
   if (typeof ids === "string") {
-    const parts = ids
+    if (!ids.trim()) return undefined;
+    return ids
       .split(/[,|;\n]+/)
       .map((s) => s.trim())
       .filter(Boolean);
-    return parts.length ? parts : [];
+  }
+  if (Array.isArray(ids)) {
+    return ids.map((id) => String(id ?? "").trim()).filter(Boolean);
   }
   return undefined;
 }
@@ -74,14 +74,14 @@ function coerceAllergenIdList(ids: unknown): string[] | null | undefined {
  * [] = إخفاء الأسطورة.
  * وإلا تُعرض المسببات المختارة فقط وبالترتيب الثابت.
  */
-export function resolveHeaderAllergenIds(ids?: string[] | null): string[] {
+export function resolveHeaderAllergenIds(ids?: unknown): string[] {
   const list = coerceAllergenIdList(ids);
   if (list == null) return [...HEADER_ALLERGEN_IDS];
   const selected = new Set(list.filter((id) => HEADER_ALLERGEN_SET.has(id)));
   return HEADER_ALLERGEN_IDS.filter((id) => selected.has(id));
 }
 
-export function sanitizeHeaderAllergenIds(ids?: string[] | null): string[] | undefined {
+export function sanitizeHeaderAllergenIds(ids?: unknown): string[] | undefined {
   const list = coerceAllergenIdList(ids);
   if (list == null) return undefined;
   return resolveHeaderAllergenIds(list);

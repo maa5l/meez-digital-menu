@@ -4,6 +4,7 @@ import MenuHeaderAllergenLegend from "@/components/menu/MenuHeaderAllergenLegend
 import { resolveHeaderAllergenIds } from "@/constants/allergens";
 import { DEFAULT_MENU_LAYOUT_METRICS } from "@/lib/menu-layout-metrics";
 import { menuChromeMotion } from "@/lib/menu-header";
+import { resolveLogoSide } from "@/lib/logo-side";
 import type { MenuHeaderCustomization } from "@/types/domain";
 import { cn } from "@/lib/utils";
 
@@ -57,8 +58,8 @@ const MenuHeaderChromeRow = ({
   trailing,
   layout = "inline",
 }: Props) => {
-  /** موضع ثابت على الشاشة — لا يتأثر بتبديل اللغة */
-  const logoOnRight = (customization.logoSide ?? "left") === "right";
+  /** العربية: الشعار يسار والسعرات يمين (الافتراضي) — والإنجليزية تعكسها */
+  const logoOnRight = resolveLogoSide(customization.logoSide, lang) === "right";
   const calories = (
     <MenuCalorieDisclaimer
       lang={lang}
@@ -99,7 +100,7 @@ const MenuHeaderChromeRow = ({
   const calorieSlot = (
     <div
       className={cn(
-        layout === "board" ? "flex min-w-0 flex-1 justify-end" : "w-[9.4rem] shrink-0 lg:w-[14.2rem]",
+        layout === "board" ? "flex min-w-0 shrink-0" : "w-[9.4rem] shrink-0 lg:w-[14.2rem]",
       )}
     >
       {calories}
@@ -111,14 +112,14 @@ const MenuHeaderChromeRow = ({
       <div
         key={lang}
         className={cn(
-          "flex w-full flex-col gap-8",
+          "flex w-full flex-col gap-3",
           menuChromeMotion,
           "animate-in fade-in duration-300 fill-mode-both motion-reduce:animate-none",
           className,
         )}
         dir="ltr"
       >
-        <div className="flex min-h-[4.875rem] w-full items-center justify-between gap-4">
+        <div className="flex w-full items-start justify-between gap-4">
           {logoOnRight ? (
             <>
               {calorieSlot}

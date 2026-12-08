@@ -113,6 +113,38 @@ export function getCropsPalette(settings: MenuSettings): MenuPalette {
   return cleanPalette(migrateMenuSettings(settings).cropsColors!);
 }
 
+/** خلفيات الشاشة اللي تشبه الأبيض. الهيدر الملون فوقها يبان كأنه نصف اللون بس. */
+const NEUTRAL_SCREEN_BG = new Set([
+  "#f1efec",
+  "#ffffff",
+  "#fff",
+  "#f6f2ea",
+  "#fafafa",
+  "#f5f5f5",
+  "#ededed",
+]);
+
+export function resolveMenuScreenBackground(pageBg: string, headerBg?: string): string {
+  const page = pageBg.trim();
+  const header = headerBg?.trim() ?? "";
+  if (header && NEUTRAL_SCREEN_BG.has(page.toLowerCase())) return header;
+  return page;
+}
+
+/** خلفية الشاشة: لون المنيو، أو لون الهيدر إذا لون الشاشة لسا الافتراضي الفاتح. */
+export function getMenuScreenPalette(
+  settings: MenuSettings,
+  type: "products" | "crops",
+): MenuPalette {
+  const palette = type === "crops" ? getCropsPalette(settings) : getProductsPalette(settings);
+  const headerBg =
+    type === "crops" ? settings.cropsHeader?.headerBgColor : settings.headerBgColor;
+  return {
+    ...palette,
+    bgColor: resolveMenuScreenBackground(palette.bgColor, headerBg),
+  };
+}
+
 export function palettePageStyle(palette: MenuPalette): CSSProperties {
   const cleaned = cleanPalette(palette);
   const card = cleaned.cardColor?.trim() || cleaned.bgColor;

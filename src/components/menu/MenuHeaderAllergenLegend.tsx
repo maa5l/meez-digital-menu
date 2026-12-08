@@ -64,7 +64,7 @@ const MenuHeaderAllergenLegend = ({
       role="list"
       aria-label={lang === "en" ? "Allergens" : "مسببات الحساسية"}
       className={cn(
-        "flex h-16 w-full items-center rounded-[22px] bg-[rgba(70,25,5,0.24)] px-5 py-[9px]",
+        "flex min-h-[54px] w-full items-center rounded-[14px] bg-[rgba(70,25,5,0.24)] px-3 py-1.5",
         className,
       )}
       style={{ color }}
@@ -79,10 +79,10 @@ const MenuHeaderAllergenLegend = ({
             key={id}
             role="listitem"
             title={label}
-            className="flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] overflow-hidden px-0.5"
+            className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5"
           >
-            <Icon className="h-6 w-6 shrink-0" strokeWidth={1.6} aria-hidden />
-            <span className="w-full truncate text-center text-[clamp(9px,0.9vw,15px)] font-medium leading-none">
+            <Icon className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden />
+            <span className="w-full whitespace-nowrap pb-0.5 text-center text-[clamp(8px,0.75vw,12px)] font-medium leading-[1.7]">
               {label}
             </span>
           </span>
